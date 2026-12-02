@@ -354,35 +354,46 @@
             margin-bottom: 12px;
             font-size: 12.5px;
         }
+        .demo-feedback-fab {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 1040;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-weight: 700;
+            font-size: 13px;
+        }
     </style>
 </head>
 <body>
 
 <!-- =========================================================
-     GERBANG LOGIN DEMO (DEKRIPSI CLIENT-SIDE AES-256-GCM)
+     GERBANG KODE UJI
      ========================================================= -->
 <div id="demoLoginGate" class="demo-gate-wrap">
     <div class="demo-gate-card">
         <div class="demo-gate-header">
-            <h3><i class="fa fa-flask text-green"></i> Demo Uji Laporan Laboratorium</h3>
-            <small style="color:#cbd5e1;">SIMRS JASMINE &bull; RSJD Provinsi Lampung (Lingkungan Pratinjau)</small>
+            <h3><i class="fa fa-flask text-green"></i> Portal Uji Laporan Laboratorium</h3>
+            <small style="color:#cbd5e1;">SIMRS JASMINE &bull; RSJD Provinsi Lampung (Lingkungan Uji Coba)</small>
         </div>
         <div class="demo-gate-body">
             <div class="demo-security-note">
                 <i class="fa fa-shield"></i>
-                <strong>Keamanan &amp; Privasi Aktif:</strong> Dataset demo disimpan terenkripsi <em>AES-256-GCM</em> &amp; disamarkan (<code>Pasien Uji-XXXXX</code>, tanpa <code>tgl_lahir</code>). Masukkan <strong>PIN Demo Khusus</strong> dari Tim IT &mdash; <u>jangan</u> masukkan password akun SIMRS Anda.
+                <strong>Keamanan &amp; Privasi Aktif:</strong> Data demo disamarkan (<code>Pasien Uji-XXXXX</code>, tanpa <code>tgl_lahir</code>). Masukkan <strong>Nama Anda (bebas)</strong> dan <strong>Kode Uji</strong> khusus dari Tim IT &mdash; <u>jangan</u> masukkan username dan password akun SIMRS Anda.
             </div>
             <form id="formDemoUnlock">
                 <div class="form-group">
-                    <label>Nama / Inisial Penguji (Tim Lab)</label>
-                    <input type="text" id="demoTesterName" class="form-control" placeholder="Contoh: Analis Lab / Bu Rina" required autocomplete="off">
+                    <label>Nama Anda (Bebas)</label>
+                    <input type="text" id="demoTesterName" class="form-control" placeholder="Bebas, misal: Ana / Analis Lab" required autocomplete="off">
                 </div>
                 <div class="form-group">
-                    <label>PIN Akses Demo Lab</label>
+                    <label>Kode Uji</label>
                     <div class="input-group">
-                        <input type="password" id="demoPinInput" class="form-control" placeholder="Masukkan PIN akses demo..." required autocomplete="off">
+                        <input type="password" id="demoPinInput" class="form-control" placeholder="Masukkan Kode Uji (mis. LAB261201-XXXX)" required autocomplete="off">
                         <span class="input-group-btn">
-                            <button type="button" id="btnTogglePin" class="btn btn-default" title="Tampilkan/Sembunyikan PIN">
+                            <button type="button" id="btnTogglePin" class="btn btn-default" title="Tampilkan/Sembunyikan Kode Uji">
                                 <i class="fa fa-eye"></i>
                             </button>
                         </span>
@@ -390,7 +401,7 @@
                 </div>
                 <div id="demoGateAlert" class="alert alert-danger" style="display:none; padding:8px 12px; font-size:12px;"></div>
                 <button type="submit" id="btnUnlockDemo" class="btn btn-primary btn-block" style="font-weight:700; padding:9px;">
-                    <i class="fa fa-unlock-alt"></i> Buka &amp; Dekripsi Portal Demo
+                    <i class="fa fa-sign-in"></i> Masuk ke Portal Uji
                 </button>
             </form>
         </div>
@@ -398,19 +409,23 @@
 </div>
 
 <!-- =========================================================
-     APLIKASI DEMO UTAMA (TERBUKA SETELAH DEKRIPSI SUKSES)
+     APLIKASI UJI UTAMA
      ========================================================= -->
 <div id="demoMainApp" style="display:none;">
     <div class="demo-topbar">
         <div class="demo-topbar-left">
-            <strong><i class="fa fa-flask text-green"></i> MODE DEMO UJI LAB</strong>
+            <strong><i class="fa fa-flask text-green"></i> PORTAL UJI LAB</strong>
             <span class="demo-pill"><i class="fa fa-user"></i> Penguji: <strong id="lblDemoTester">-</strong></span>
+            <span class="demo-pill"><i class="fa fa-key"></i> Kode Uji: <strong id="lblDemoKodeUji">-</strong></span>
             <span class="demo-pill"><i class="fa fa-database"></i> Dataset: <strong id="lblDemoDatasetRange">-</strong> (<span id="lblDemoTotalAll">0</span> kunjungan)</span>
-            <span class="demo-pill"><i class="fa fa-lock"></i> Terenkripsi AES-256-GCM &bull; No Periksa Asli untuk Cross-Check SIMRS</span>
+            <span class="demo-pill"><i class="fa fa-check-circle"></i> No Periksa Asli untuk Cross-Check SIMRS</span>
         </div>
-        <div>
+        <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-warning btn-xs js-open-feedback">
+                <i class="fa fa-commenting"></i> Beri Catatan Uji
+            </button>
             <button type="button" id="btnLockDemo" class="btn btn-danger btn-xs">
-                <i class="fa fa-lock"></i> Kunci / Keluar
+                <i class="fa fa-sign-out"></i> Keluar / Ganti Kode Uji
             </button>
         </div>
     </div>
@@ -458,6 +473,7 @@
                                     <option value="rentang">Rentang Tanggal</option>
                                     <option value="bulanan" selected>Per Bulan</option>
                                     <option value="tahunan">Per Tahun</option>
+                                    <option value="semua">Seluruh (Per Tahun)</option>
                                 </select>
                             </div>
                             <div class="reg-filter-item reg-filter-med reg-period-grp reg-grp-harian" style="display:none;">
@@ -486,6 +502,7 @@
                                 <select id="reg_tahun" class="form-control input-sm">
                                     <option value="2026" selected>2026</option>
                                     <option value="2025">2025</option>
+                                    <option value="2024">2024</option>
                                 </select>
                             </div>
                             <div class="reg-filter-item">
@@ -817,7 +834,7 @@
                     </div>
                     <div class="filter-panel-lab">
                         <div class="reg-filter-row">
-                            <div class="reg-filter-item reg-filter-compact"><label>Tahun Rekap</label><select id="rek_tahun" class="form-control input-sm"><option value="2026" selected>2026</option><option value="2025">2025</option></select></div>
+                            <div class="reg-filter-item reg-filter-compact"><label>Tahun Rekap</label><select id="rek_tahun" class="form-control input-sm"><option value="2026" selected>2026</option><option value="2025">2025</option><option value="2024">2024</option></select></div>
                             <div class="reg-filter-item"><label>Unit / Instalasi</label><select id="rek_unit_filter" class="form-control input-sm"><option value="all">Semua Unit</option><option value="1">Rawat Jalan</option><option value="2">Rawat Inap</option><option value="3">IGD</option></select></div>
                             <div class="reg-filter-actions">
                                 <button type="button" id="btnLoadRekap" class="btn btn-primary btn-sm"><i class="fa fa-refresh"></i> Muat Rekap</button>
@@ -838,6 +855,73 @@
                     <div id="rekapMatricesContainer"></div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tombol Melayang Beri Catatan Uji -->
+<button type="button" id="btnOpenFeedbackModal" class="btn btn-warning demo-feedback-fab js-open-feedback" style="display:none;" title="Kirim saran, koreksi, atau catatan uji coba untuk Tim IT">
+    <i class="fa fa-commenting"></i> Beri Catatan Uji
+</button>
+
+<!-- Modal Catatan / Tanggapan User Uji Coba (1x Aksi) -->
+<div class="modal fade" id="modalFeedbackUat" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#0f172a; color:#fff; padding:12px 16px;">
+                <button type="button" class="close" data-dismiss="modal" style="color:#fff; opacity:0.85;">&times;</button>
+                <h4 class="modal-title" style="font-size:15px;"><i class="fa fa-commenting text-yellow"></i> Kirim Catatan &amp; Tanggapan Uji Coba</h4>
+            </div>
+            <form id="formFeedbackUat">
+                <div class="modal-body" style="font-size:13px;">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label>Nama Penguji</label>
+                                <input type="text" id="fbTesterName" class="form-control input-sm" required>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label>Kode Uji</label>
+                                <input type="text" id="fbKodeUji" class="form-control input-sm" readonly style="font-family:monospace;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label>Bagian / Kategori Tanggapan</label>
+                                <select id="fbKategori" class="form-control input-sm">
+                                    <option value="Tab 1 - Kunjungan">Tab 1 - Kunjungan &amp; Filter</option>
+                                    <option value="Grafik & Visual">Grafik, Warna, &amp; Tooltip</option>
+                                    <option value="Tabel & Pencarian">Tabel Register &amp; Pencarian</option>
+                                    <option value="Cetak & Ekspor Excel">Cetak Laporan &amp; Ekspor Excel</option>
+                                    <option value="Tab 2/3 Pratinjau">Tab 2 (TAT) / Tab 3 (Rekap)</option>
+                                    <option value="Saran Umum / Bug">Saran Umum / Ketidaksesuaian Data</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group">
+                                <label>Konteks Aktif (Otomatis)</label>
+                                <input type="text" id="fbKonteks" class="form-control input-sm" readonly style="background:#f8fafc;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:8px;">
+                        <label>Isi Catatan / Masukan / Koreksi</label>
+                        <textarea id="fbCatatan" class="form-control" rows="4" placeholder="Tuliskan masukan, ketidaksesuaian angka/istilah, atau saran perbaikan tampilan..." required></textarea>
+                    </div>
+                    <div id="fbResultBox" class="alert" style="display:none; padding:8px 12px; font-size:12px; margin-bottom:0;"></div>
+                </div>
+                <div class="modal-footer" style="padding:10px 16px;">
+                    <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Tutup</button>
+                    <button type="submit" id="btnSubmitFeedback" class="btn btn-primary btn-sm" style="font-weight:700;">
+                        <i class="fa fa-paper-plane"></i> Kirim Catatan (1 Klik)
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -870,6 +954,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/js/dataTables.bootstrap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<script src="assets/feedback-config.js?v=20261202"></script>
 <script src="assets/demo-engine.js?v=20261202"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -1287,10 +1372,12 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#kpi_reg_items_sub').text(formatNum(sum.total_item_tes) + ' item tes tercatat');
 
         var granText = (ch.trend_granularity === 'jam') ? 'Tren Kunjungan Lab Per Jam'
-            : ((ch.trend_granularity === 'bulan') ? 'Tren Kunjungan Lab Bulanan (Jan-Des)' : 'Tren Kunjungan Harian Lab');
+            : ((ch.trend_granularity === 'bulan') ? 'Tren Kunjungan Lab Bulanan (Jan-Des)'
+                : ((ch.trend_granularity === 'tahun') ? 'Tren Kunjungan Lab Tahunan (Seluruh Periode)' : 'Tren Kunjungan Harian Lab'));
         $('#lblRegTrendTitle').text(granText);
         var demoGranText = (ch.trend_granularity === 'jam') ? 'Tren Kunjungan Per Jam menurut Jenis Kelamin &times; Baru/Lama'
-            : ((ch.trend_granularity === 'bulan') ? 'Tren Kunjungan Bulanan menurut Jenis Kelamin &times; Baru/Lama' : 'Tren Kunjungan Harian menurut Jenis Kelamin &times; Baru/Lama');
+            : ((ch.trend_granularity === 'bulan') ? 'Tren Kunjungan Bulanan menurut Jenis Kelamin &times; Baru/Lama'
+                : ((ch.trend_granularity === 'tahun') ? 'Tren Kunjungan Tahunan menurut Jenis Kelamin &times; Baru/Lama' : 'Tren Kunjungan Harian menurut Jenis Kelamin &times; Baru/Lama'));
         $('#lblRegDemoTrendTitle').html(demoGranText);
         $('.lbl-reg-period-badge').text(sum.period_label || '');
 
@@ -1370,6 +1457,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!tblRegister) {
             tblRegister = $('#tblRegisterLab').DataTable({
                 data: json.data || [],
+                deferRender: true,
                 order: [], pageLength: 25,
                 columns: [
                     { data: 'no', className: 'text-center' }, { data: 'tgl_request' }, { data: 'no_order' },
@@ -1444,7 +1532,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!tblTat) {
             tblTat = $('#tblTatLab').DataTable({
-                data: json.data || [], order: [], pageLength: 25,
+                data: json.data || [], deferRender: true, order: [], pageLength: 25,
                 columns: [
                     { data: 'no', className: 'text-center' }, { data: 'tgl_periksa' }, { data: 'no_periksa' },
                     { data: 'nama_pasien' }, { data: 'unit_ruangan' }, { data: 't1_order', className: 'text-center' },
@@ -1555,22 +1643,29 @@ document.addEventListener('DOMContentLoaded', function () {
         $('.reg-grp-' + mode).show();
     }
 
-    function activateUnlockedApp(testerName, data) {
+    var ACTIVE_KODE_UJI = '';
+    var ACTIVE_TESTER = '';
+
+    function activateUnlockedApp(testerName, kodeUji, data) {
         DATASET = data;
+        ACTIVE_TESTER = testerName;
+        ACTIVE_KODE_UJI = String(kodeUji || '').toUpperCase();
         var m = data.meta || {};
         $('#lblDemoTester').text(testerName);
+        $('#lblDemoKodeUji').text(ACTIVE_KODE_UJI);
         $('#lblDemoDatasetRange').text((m.dataset_start || '') + ' s/d ' + (m.dataset_end || ''));
         $('#lblDemoTotalAll').text(formatNum((m.counts && m.counts.tab1) || 0));
         $('#lblDemoGeneratedAt').text('Update terakhir: ' + (m.generated_at || '-'));
 
         $('#demoLoginGate').hide();
+        $('#btnOpenFeedbackModal').show();
         $('#demoMainApp').fadeIn(150, function () {
             syncRegPeriodInputs();
             renderTab1FromDataset();
         });
     }
 
-    // Unlock Handlers
+    // Unlock Handlers (Kode Uji)
     $('#btnTogglePin').on('click', function () {
         var $inp = $('#demoPinInput');
         var isPwd = ($inp.attr('type') === 'password');
@@ -1578,22 +1673,23 @@ document.addEventListener('DOMContentLoaded', function () {
         $(this).find('i').toggleClass('fa-eye fa-eye-slash');
     });
 
-    function runUnlock(tester, pin, silent) {
+    function runUnlock(tester, rawKode, silent) {
         var $btn = $('#btnUnlockDemo'), $al = $('#demoGateAlert');
+        var kode = String(rawKode || '').trim().toUpperCase();
         $al.hide();
-        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Mengunduh &amp; mendekripsi...');
-        ENGINE.decryptDemoDataset(pin).then(function (data) {
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Memeriksa Kode Uji &amp; memuat data...');
+        ENGINE.decryptDemoDataset(kode).then(function (data) {
             try {
-                sessionStorage.setItem('simrs_lab_demo_pin', pin);
-                sessionStorage.setItem('simrs_lab_demo_tester', tester);
+                sessionStorage.setItem('simrs_uat_kode', kode);
+                sessionStorage.setItem('simrs_uat_tester', tester);
             } catch (e) {}
-            $btn.prop('disabled', false).html('<i class="fa fa-unlock-alt"></i> Buka &amp; Dekripsi Portal Demo');
-            activateUnlockedApp(tester, data);
-        }).catch(function (err) {
-            try { sessionStorage.removeItem('simrs_lab_demo_pin'); } catch (e) {}
-            $btn.prop('disabled', false).html('<i class="fa fa-unlock-alt"></i> Buka &amp; Dekripsi Portal Demo');
+            $btn.prop('disabled', false).html('<i class="fa fa-sign-in"></i> Masuk ke Portal Uji');
+            activateUnlockedApp(tester, kode, data);
+        }).catch(function () {
+            try { sessionStorage.removeItem('simrs_uat_kode'); } catch (e) {}
+            $btn.prop('disabled', false).html('<i class="fa fa-sign-in"></i> Masuk ke Portal Uji');
             if (!silent) {
-                $al.text('Gagal membuka portal: PIN salah atau file gagal didekripsi (' + (err && err.message ? err.message : 'Error') + ').').show();
+                $al.text('Kode Uji tidak valid atau tidak sesuai. Mohon periksa kembali Kode Uji dari Tim IT.').show();
             }
         });
     }
@@ -1601,18 +1697,27 @@ document.addEventListener('DOMContentLoaded', function () {
     $('#formDemoUnlock').on('submit', function (e) {
         e.preventDefault();
         var tester = $.trim($('#demoTesterName').val()) || 'Tim Lab RSJ';
-        var pin = $.trim($('#demoPinInput').val());
-        if (!pin) return;
-        runUnlock(tester, pin, false);
+        var kode = $.trim($('#demoPinInput').val()).toUpperCase();
+        if (!kode) return;
+        runUnlock(tester, kode, false);
     });
 
     $('#btnLockDemo').on('click', function () {
         DATASET = null;
+        ACTIVE_KODE_UJI = '';
+        var portalUrl = '';
         try {
-            sessionStorage.removeItem('simrs_lab_demo_pin');
-            sessionStorage.removeItem('simrs_lab_demo_tester');
+            portalUrl = sessionStorage.getItem('simrs_uat_portal_url') || '';
+            sessionStorage.removeItem('simrs_uat_kode');
+            sessionStorage.removeItem('simrs_uat_tester');
+            sessionStorage.removeItem('simrs_uat_portal_url');
         } catch (e) {}
+        if (portalUrl) {
+            window.location.href = portalUrl;
+            return;
+        }
         $('#demoPinInput').val('');
+        $('#btnOpenFeedbackModal').hide();
         $('#demoMainApp').hide();
         $('#demoLoginGate').fadeIn(150);
     });
@@ -1713,13 +1818,97 @@ document.addEventListener('DOMContentLoaded', function () {
         else if (target === '#tab_rekap') { if (!rekapInitialized) renderTab3FromDataset(); }
     });
 
-    // Auto-unlock jika masih ada sesi aktif di tab browser ini
+    // Catatan / Tanggapan User Uji Coba (1x Aksi)
+    function detectActiveTabLabel() {
+        var href = $('#labReportTabs li.active a').attr('href') || '#tab_register';
+        if (href === '#tab_tat') return 'Tab 2 - TAT / SPM';
+        if (href === '#tab_rekap') return 'Tab 3 - Rekap Sheet LAB';
+        return 'Tab 1 - Kunjungan Lab';
+    }
+
+    $(document).on('click', '.js-open-feedback', function () {
+        var perLbl = (lastRegSummary && lastRegSummary.period_label) ? lastRegSummary.period_label : '-';
+        $('#fbTesterName').val(ACTIVE_TESTER || $('#lblDemoTester').text() || '');
+        $('#fbKodeUji').val(ACTIVE_KODE_UJI || '-');
+        $('#fbKonteks').val(detectActiveTabLabel() + ' | ' + perLbl);
+        $('#fbResultBox').hide().removeClass('alert-success alert-info alert-warning alert-danger');
+        $('#modalFeedbackUat').modal('show');
+    });
+
+    $('#formFeedbackUat').on('submit', function (e) {
+        e.preventDefault();
+        var cfg = window.SIMRS_UAT_FEEDBACK_CFG || {};
+        var payload = {
+            tester: $.trim($('#fbTesterName').val()) || 'Penguji Lab',
+            kode_uji: $.trim($('#fbKodeUji').val()) || ACTIVE_KODE_UJI,
+            modul: cfg.modul || 'simrs-lab-report-demo',
+            tab_aktif: detectActiveTabLabel(),
+            periode: (lastRegSummary && lastRegSummary.period_label) ? lastRegSummary.period_label : '-',
+            kategori: $('#fbKategori').val(),
+            catatan: $.trim($('#fbCatatan').val()),
+            user_agent: navigator.userAgent
+        };
+        if (!payload.catatan) return;
+
+        var summaryText = '[CATATAN UJI SIMRS]\n'
+            + 'Penguji  : ' + payload.tester + '\n'
+            + 'Kode Uji : ' + payload.kode_uji + '\n'
+            + 'Modul    : ' + payload.modul + '\n'
+            + 'Konteks  : ' + payload.tab_aktif + ' (' + payload.periode + ')\n'
+            + 'Kategori : ' + payload.kategori + '\n'
+            + 'Catatan  :\n' + payload.catatan;
+
+        try {
+            var hist = JSON.parse(localStorage.getItem('simrs_uat_feedback_history') || '[]');
+            hist.unshift($.extend({ sent_at: new Date().toISOString() }, payload));
+            localStorage.setItem('simrs_uat_feedback_history', JSON.stringify(hist.slice(0, 30)));
+        } catch (err) {}
+
+        var $btn = $('#btnSubmitFeedback');
+        var $box = $('#fbResultBox');
+
+        if (cfg.appsScriptUrl) {
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Mengirim...');
+            fetch(cfg.appsScriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            }).then(function () {
+                $btn.prop('disabled', false).html('<i class="fa fa-paper-plane"></i> Kirim Catatan (1 Klik)');
+                $('#fbCatatan').val('');
+                $box.addClass('alert-success').html('<i class="fa fa-check-circle"></i> <strong>Terima kasih!</strong> Catatan uji Anda sudah terkirim otomatis ke Tim IT.').show();
+            }).catch(function () {
+                $btn.prop('disabled', false).html('<i class="fa fa-paper-plane"></i> Kirim Catatan (1 Klik)');
+                $box.addClass('alert-warning').html('<i class="fa fa-exclamation-circle"></i> Gagal mengirim online. Catatan tersimpan lokal; silakan cek koneksi.').show();
+            });
+            return;
+        }
+
+        // Jika Apps Script URL belum ditempel: otomatis salin ke clipboard + buka WA (bila nomor WA sudah diisi)
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(summaryText).catch(function () {});
+        }
+        $('#fbCatatan').val('');
+        if (cfg.whatsappNumber) {
+            var waUrl = 'https://wa.me/' + String(cfg.whatsappNumber).replace(/\D/g, '') + '?text=' + encodeURIComponent(summaryText);
+            window.open(waUrl, '_blank');
+            $box.addClass('alert-success').html('<i class="fa fa-whatsapp"></i> Membuka WhatsApp ke Tim IT dengan catatan uji terformat rapi.').show();
+        } else {
+            $box.addClass('alert-info').html(
+                '<i class="fa fa-check"></i> <strong>Catatan siap dikirim!</strong> Teks catatan sudah otomatis disalin ke clipboard Anda (atau tempel Apps Script URL di <code>assets/feedback-config.js</code> untuk kirim langsung ke Sheet + Email).'
+            ).show();
+        }
+    });
+
+    // Auto-unlock jika datang dari Portal Gerbang Utama (simrs-uat-portal) atau refresh tab aktif
     try {
-        var savedPin = sessionStorage.getItem('simrs_lab_demo_pin');
-        var savedTester = sessionStorage.getItem('simrs_lab_demo_tester');
-        if (savedPin) {
+        var savedKode = sessionStorage.getItem('simrs_uat_kode');
+        var savedTester = sessionStorage.getItem('simrs_uat_tester');
+        if (savedKode) {
             $('#demoTesterName').val(savedTester || 'Tim Lab RSJ');
-            runUnlock(savedTester || 'Tim Lab RSJ', savedPin, true);
+            $('#demoPinInput').val(savedKode);
+            runUnlock(savedTester || 'Tim Lab RSJ', savedKode, true);
         }
     } catch (e) {}
 });

@@ -40,6 +40,7 @@
         if (!global.crypto || !global.crypto.subtle) {
             return Promise.reject(new Error('Web Crypto API tidak tersedia (pastikan membuka lewat HTTPS atau localhost).'));
         }
+        var normPin = String(pin || '').trim().toUpperCase();
         var url = 'data/lab_demo.enc?v=' + Date.now();
         return fetch(url, { cache: 'no-store' })
             .then(function (resp) {
@@ -55,7 +56,7 @@
 
                 return global.crypto.subtle.importKey(
                     'raw',
-                    enc.encode(pin),
+                    enc.encode(normPin),
                     { name: 'PBKDF2' },
                     false,
                     ['deriveKey']
@@ -134,7 +135,7 @@
     }
 
     function resolvePeriodRange(mode, tanggal, tglAwal, tglAkhir, bulan, tahun) {
-        mode = ['harian', 'rentang', 'bulanan', 'tahunan'].indexOf(mode) !== -1 ? mode : 'harian';
+        mode = ['harian', 'rentang', 'bulanan', 'tahunan', 'semua'].indexOf(mode) !== -1 ? mode : 'harian';
         if (mode === 'harian') {
             var dt = parseYmdLocal(tanggal) || new Date();
             var d = formatYmd(dt);
@@ -143,6 +144,14 @@
                 start_date: d,
                 end_date: d,
                 period_label: HARI_NAMES[dt.getDay()] + ', ' + pad2(dt.getDate()) + ' ' + BULAN_NAMES[dt.getMonth() + 1] + ' ' + dt.getFullYear()
+            };
+        }
+        if (mode === 'semua') {
+            return {
+                mode: 'semua',
+                start_date: '2000-01-01',
+                end_date: '2099-12-31',
+                period_label: 'Seluruh Periode'
             };
         }
         if (mode === 'bulanan') {
@@ -243,6 +252,27 @@
                 bucketLabels.push(BULAN_SHORT[m]);
                 tooltipTitles.push('Bulan ' + BULAN_NAMES[m] + ' ' + yrStr);
             }
+        } else if (period.mode === 'semua') {
+            trendGranularity = 'tahun';
+            var minY = null, maxY = null;
+            for (var fi = 0; fi < filtered.length; fi++) {
+                var yVal = Number(String(filtered[fi].ymd || '').slice(0, 4));
+                if (!isNaN(yVal) && yVal >= 2000) {
+                    if (minY === null || yVal < minY) minY = yVal;
+                    if (maxY === null || yVal > maxY) maxY = yVal;
+                }
+            }
+            if (minY === null || maxY === null) {
+                minY = (new Date()).getFullYear();
+                maxY = minY;
+            }
+            for (var yy = minY; yy <= maxY; yy++) {
+                var yk = String(yy);
+                bucketKeys.push(yk);
+                bucketLabels.push(yk);
+                tooltipTitles.push('Tahun ' + yk);
+            }
+            period.period_label = (minY === maxY) ? ('Seluruh Periode (' + minY + ')') : ('Seluruh Periode (' + minY + ' - ' + maxY + ')');
         } else {
             trendGranularity = 'hari';
             var sameMonth = (period.start_date.slice(0, 7) === period.end_date.slice(0, 7));
@@ -296,7 +326,8 @@
             var demoKey = isLaki ? (isBaru ? 'lk_baru' : 'lk_lama') : (isBaru ? 'pr_baru' : 'pr_lama');
 
             var bkey = (trendGranularity === 'jam') ? String(row.hm || '00:00').slice(0, 2)
-                : ((trendGranularity === 'bulan') ? String(row.ymd || '').slice(5, 7) : row.ymd);
+                : ((trendGranularity === 'bulan') ? String(row.ymd || '').slice(5, 7)
+                    : ((trendGranularity === 'tahun') ? String(row.ymd || '').slice(0, 4) : row.ymd));
             if (bucketIdxMap.hasOwnProperty(bkey)) {
                 var bi = bucketIdxMap[bkey];
                 trendTotals[bi]++;
