@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Demo Uji Laporan Laboratorium | SIMRS Jasmine RSJD Provinsi Lampung</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/2.4.18/css/AdminLTE.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/css/dataTables.bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+        /* Login Gate */
+        .demo-gate-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+        }
+        .demo-gate-card {
+            background: #ffffff;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.45);
+            overflow: hidden;
+        }
+        .demo-gate-header {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 20px 24px;
+            border-bottom: 4px solid #16a34a;
+        }
+        .demo-gate-header h3 {
+            margin: 0 0 4px 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .demo-gate-body {
+            padding: 22px 24px;
+        }
+        .demo-security-note {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #1e3a8a;
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+
+        /* Top Demo Ribbon */
+        .demo-topbar {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 3px solid #16a34a;
+        }
+        .demo-topbar-left {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 12.5px;
+        }
+        .demo-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 11.5px;
+        }
+        .demo-container {
+            padding: 14px 18px 30px 18px;
+            max-width: 1480px;
+            margin: 0 auto;
+        }
+        .demo-page-title {
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .demo-page-title h1 {
+            font-size: 20px;
+            margin: 0;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .demo-page-title small {
+            color: #64748b;
+            font-size: 12.5px;
+        }
+
+        /* Dashboard Lab Styles (Identik SIMRS) */
+        .lab-kpi-card {
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 4px solid #3c8dbc;
+        }
+        .lab-kpi-card.kpi-green  { border-left-color: #16a34a; }
+        .lab-kpi-card.kpi-amber  { border-left-color: #d97706; }
+        .lab-kpi-card.kpi-purple { border-left-color: #7c3aed; }
+        .lab-kpi-card.kpi-red    { border-left-color: #dc2626; }
+        .lab-kpi-card.kpi-teal   { border-left-color: #0d9488; }
+        .lab-kpi-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #64748b;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+        .lab-kpi-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.15;
+        }
+        .lab-kpi-sub {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+        .lab-kpi-icon {
+            font-size: 28px;
+            color: #cbd5e1;
+        }
+        .lab-chart-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .lab-chart-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .lab-chart-wrap {
+            position: relative;
+            height: 245px;
+            width: 100%;
+        }
+        .filter-panel-lab {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 12px 6px 12px;
+            margin-bottom: 12px;
+        }
+        .reg-filter-row {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: flex-end;
+            gap: 6px;
+        }
+        .reg-filter-row .reg-filter-item {
+            flex: 1 1 0;
+            min-width: 0;
+            margin-bottom: 4px;
+        }
+        .reg-filter-row .reg-filter-item.reg-filter-compact {
+            flex: 0.72 1 0;
+        }
+        .reg-filter-row .reg-filter-item.reg-filter-med {
+            flex: 0.88 1 0;
+        }
+        .reg-filter-row .reg-filter-item label {
+            font-size: 11px;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            color: #334155;
+        }
+        .reg-filter-row .reg-filter-item .form-control.input-sm {
+            padding: 3px 6px;
+            font-size: 12px;
+            height: 30px;
+        }
+        .reg-filter-row .reg-filter-actions {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+        .reg-filter-row .reg-filter-actions .btn {
+            height: 30px;
+            padding: 4px 10px;
+        }
+        @media (max-width: 991px) {
+            .reg-filter-row { flex-wrap: wrap; }
+            .reg-filter-row .reg-filter-item,
+            .reg-filter-row .reg-filter-item.reg-filter-compact,
+            .reg-filter-row .reg-filter-item.reg-filter-med {
+                flex: 1 1 calc(33.33% - 6px);
+                min-width: 135px;
+            }
+        }
+        .lab-reg-toolbar {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 7px 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .lab-reg-toolbar-legend {
+            font-size: 11.5px;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .lab-reg-toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .lab-section-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .lab-section-header {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 8px 14px;
+            border-radius: 6px 6px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .lab-section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+        .lab-section-body {
+            padding: 12px 14px 4px 14px;
+        }
+        .lbl-reg-period-badge {
+            font-weight: normal;
+            font-size: 11px;
+            color: #64748b;
+            margin-left: 6px;
+        }
+        .lbl-reg-period-sub {
+            display: block;
+            font-weight: normal;
+            font-size: 10.5px;
+            color: #64748b;
+            margin-left: 0;
+            margin-top: 2px;
+        }
+        mark.lab-search-hl {
+            background: #fef08a;
+            color: #0f172a;
+            padding: 0 2px;
+            border-radius: 2px;
+            font-weight: 700;
+        }
+        .lab-search-hint {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 3px;
+            text-align: right;
+            font-weight: normal;
+        }
+
+        /* Tab 3 Matrix Styles */
+        .matrix-block {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .matrix-block-header {
+            padding: 8px 12px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .matrix-scroll { overflow-x: auto; width: 100%; }
+        table.table-matrix { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 0; }
+        table.table-matrix th, table.table-matrix td { border: 1px solid #cbd5e1; padding: 5px 6px; white-space: nowrap; }
+        table.table-matrix thead th { text-align: center; font-weight: 700; color: #ffffff; vertical-align: middle; font-size: 10.5px; }
+        table.table-matrix td.col-bulan { font-weight: 700; background: #f8fafc; color: #1e293b; position: sticky; left: 0; z-index: 2; box-shadow: 2px 0 4px rgba(0,0,0,0.05); }
+        table.table-matrix thead th.sticky-col-head { position: sticky; left: 0; z-index: 3; }
+        table.table-matrix td.num { text-align: right; font-variant-numeric: tabular-nums; }
+        table.table-matrix td.num-zero { color: #94a3b8; }
+        table.table-matrix td.num-pos { color: #0f172a; font-weight: 600; }
+        table.table-matrix td.col-jumlah { text-align: right; font-weight: 700; background: #fef3c7; color: #92400e; font-variant-numeric: tabular-nums; }
+        table.table-matrix tr.matrix-total-row td { background: #fde68a !important; color: #0f172a !important; font-weight: 800; border-top: 2px solid #94a3b8; }
+        table.table-matrix tr.matrix-total-row td.col-bulan { background: #fcd34d !important; text-align: center; }
+
+        .demo-draft-banner {
+            background: #fffbeb;
+            border: 1px solid #f59e0b;
+            border-left: 5px solid #d97706;
+            color: #92400e;
+            border-radius: 6px;
+            padding: 9px 14px;
+            margin-bottom: 12px;
+            font-size: 12.5px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- =========================================================
+     GERBANG LOGIN DEMO (DEKRIPSI CLIENT-SIDE AES-256-GCM)
+     ========================================================= -->
+<div id="demoLoginGate" class="demo-gate-wrap">
+    <div class="demo-gate-card">
+        <div class="demo-gate-header">
+            <h3><i class="fa fa-flask text-green"></i> Demo Uji Laporan Laboratorium</h3>
+            <small style="color:#cbd5e1;">SIMRS JASMINE &bull; RSJD Provinsi Lampung (Lingkungan Pratinjau)</small>
+        </div>
+        <div class="demo-gate-body">
+            <div class="demo-security-note">
+                <i class="fa fa-shield"></i>
+                <strong>Keamanan &amp; Privasi Aktif:</strong> Dataset demo disimpan terenkripsi <em>AES-256-GCM</em> &amp; disamarkan (<code>Pasien Uji-XXXXX</code>, tanpa <code>tgl_lahir</code>). Masukkan <strong>PIN Demo Khusus</strong> dari Tim IT &mdash; <u>jangan</u> masukkan password akun SIMRS Anda.
+            </div>
+            <form id="formDemoUnlock">
+                <div class="form-group">
+                    <label>Nama / Inisial Penguji (Tim Lab)</label>
+                    <input type="text" id="demoTesterName" class="form-control" placeholder="Contoh: Analis Lab / Bu Rina" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>PIN Akses Demo Lab</label>
+                    <div class="input-group">
+                        <input type="password" id="demoPinInput" class="form-control" placeholder="Masukkan PIN akses demo..." required autocomplete="off">
+                        <span class="input-group-btn">
+                            <button type="button" id="btnTogglePin" class="btn btn-default" title="Tampilkan/Sembunyikan PIN">
+                                <i class="fa fa-eye"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+                <div id="demoGateAlert" class="alert alert-danger" style="display:none; padding:8px 12px; font-size:12px;"></div>
+                <button type="submit" id="btnUnlockDemo" class="btn btn-primary btn-block" style="font-weight:700; padding:9px;">
+                    <i class="fa fa-unlock-alt"></i> Buka &amp; Dekripsi Portal Demo
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================
+     APLIKASI DEMO UTAMA (TERBUKA SETELAH DEKRIPSI SUKSES)
+     ========================================================= -->
+<div id="demoMainApp" style="display:none;">
+    <div class="demo-topbar">
+        <div class="demo-topbar-left">
+            <strong><i class="fa fa-flask text-green"></i> MODE DEMO UJI LAB</strong>
+            <span class="demo-pill"><i class="fa fa-user"></i> Penguji: <strong id="lblDemoTester">-</strong></span>
+            <span class="demo-pill"><i class="fa fa-database"></i> Dataset: <strong id="lblDemoDatasetRange">-</strong> (<span id="lblDemoTotalAll">0</span> kunjungan)</span>
+            <span class="demo-pill"><i class="fa fa-lock"></i> Terenkripsi AES-256-GCM &bull; No Periksa Asli untuk Cross-Check SIMRS</span>
+        </div>
+        <div>
+            <button type="button" id="btnLockDemo" class="btn btn-danger btn-xs">
+                <i class="fa fa-lock"></i> Kunci / Keluar
+            </button>
+        </div>
+    </div>
+
+    <div class="demo-container">
+        <div class="demo-page-title">
+            <h1>
+                <i class="fa fa-flask text-green"></i> Report Pemeriksaan &amp; Rekapitulasi Laboratorium
+                <small>Buku Register, Evaluasi Mutu TAT/SPM &amp; Rekapitulasi Tahunan Sheet LAB</small>
+            </h1>
+            <small id="lblDemoGeneratedAt" class="text-muted"></small>
+        </div>
+
+        <div class="nav-tabs-custom">
+            <ul class="nav nav-tabs" id="labReportTabs">
+                <li class="active">
+                    <a href="#tab_register" data-toggle="tab">
+                        <i class="fa fa-book text-primary"></i> <strong>1. Buku Register Kunjungan &amp; Grafik Operasional</strong>
+                        <span class="label label-primary" style="margin-left:4px;">Fokus Uji</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#tab_tat" data-toggle="tab">
+                        <i class="fa fa-clock-o text-yellow"></i> <strong>2. Evaluasi Waktu Tunggu / TAT (SPM &le; 60 Mnt)</strong>
+                        <span class="label label-warning" style="margin-left:4px;">Pratinjau</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#tab_rekap" data-toggle="tab">
+                        <i class="fa fa-table text-green"></i> <strong>3. Rekapitulasi Tahunan &amp; Cetak (Format Sheet LAB)</strong>
+                        <span class="label label-warning" style="margin-left:4px;">Pratinjau</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- TAB 1 -->
+                <div class="tab-pane active" id="tab_register">
+                    <div class="filter-panel-lab">
+                        <div class="reg-filter-row">
+                            <div class="reg-filter-item reg-filter-med">
+                                <label>Mode Periode</label>
+                                <select id="reg_mode_periode" class="form-control input-sm">
+                                    <option value="harian">Harian (1 Tanggal)</option>
+                                    <option value="rentang">Rentang Tanggal</option>
+                                    <option value="bulanan" selected>Per Bulan</option>
+                                    <option value="tahunan">Per Tahun</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-item reg-filter-med reg-period-grp reg-grp-harian" style="display:none;">
+                                <label>Pilih Tanggal</label>
+                                <input type="date" id="reg_tanggal" class="form-control input-sm" value="2026-11-30">
+                            </div>
+                            <div class="reg-filter-item reg-filter-med reg-period-grp reg-grp-rentang" style="display:none;">
+                                <label>Tanggal Awal</label>
+                                <input type="date" id="reg_tgl_awal" class="form-control input-sm" value="2026-11-01">
+                            </div>
+                            <div class="reg-filter-item reg-filter-med reg-period-grp reg-grp-rentang" style="display:none;">
+                                <label>Tanggal Akhir</label>
+                                <input type="date" id="reg_tgl_akhir" class="form-control input-sm" value="2026-11-30">
+                            </div>
+                            <div class="reg-filter-item reg-filter-med reg-period-grp reg-grp-bulanan">
+                                <label>Pilih Bulan</label>
+                                <select id="reg_bulan" class="form-control input-sm">
+                                    <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option>
+                                    <option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option>
+                                    <option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option>
+                                    <option value="10">Oktober</option><option value="11" selected>November</option><option value="12">Desember</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-item reg-filter-compact reg-period-grp reg-grp-bulanan reg-grp-tahunan">
+                                <label>Tahun</label>
+                                <select id="reg_tahun" class="form-control input-sm">
+                                    <option value="2026" selected>2026</option>
+                                    <option value="2025">2025</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-item">
+                                <label>Unit Pengirim</label>
+                                <select id="reg_unit_asal" class="form-control input-sm">
+                                    <option value="all">Semua Unit</option>
+                                    <option value="1">Rawat Jalan</option>
+                                    <option value="2">Rawat Inap</option>
+                                    <option value="3">IGD</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-item">
+                                <label>Jenis Pembiayaan</label>
+                                <select id="reg_cara_bayar" class="form-control input-sm">
+                                    <option value="all">Semua Pembiayaan</option>
+                                    <option value="BAYAR">BAYAR (Umum)</option>
+                                    <option value="ASKES PNS DAERAH">ASKES PNS DAERAH</option>
+                                    <option value="NON PBI PEKERJA MANDIRI">NON PBI PEKERJA MANDIRI</option>
+                                    <option value="PBI APBN">PBI APBN</option>
+                                    <option value="JAMKESDA">JAMKESDA</option>
+                                    <option value="GRATIS/DLL">GRATIS/DLL</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-item reg-filter-med">
+                                <label>Status Kunjungan</label>
+                                <select id="reg_status_periksa" class="form-control input-sm">
+                                    <option value="all">Semua Status</option>
+                                    <option value="selesai">Selesai</option>
+                                    <option value="belum">Belum Selesai</option>
+                                    <option value="batal">Batal</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-actions">
+                                <button type="button" id="btnFilterRegister" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-search"></i> Tampilkan
+                                </button>
+                                <button type="button" id="btnResetRegister" class="btn btn-default btn-sm" title="Reset Filter">
+                                    <i class="fa fa-refresh"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6">
+                            <div class="lab-kpi-card">
+                                <div>
+                                    <div class="lab-kpi-label">Total Kunjungan Lab</div>
+                                    <div class="lab-kpi-value" id="kpi_reg_total">0</div>
+                                    <div class="lab-kpi-sub" id="kpi_reg_period_sub">-</div>
+                                </div>
+                                <i class="fa fa-users lab-kpi-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="lab-kpi-card kpi-green">
+                                <div>
+                                    <div class="lab-kpi-label">Selesai Validasi</div>
+                                    <div class="lab-kpi-value text-green" id="kpi_reg_selesai">0</div>
+                                    <div class="lab-kpi-sub" id="kpi_reg_items_sub">0 item tes diperiksa</div>
+                                </div>
+                                <i class="fa fa-check-circle lab-kpi-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="lab-kpi-card kpi-amber">
+                                <div>
+                                    <div class="lab-kpi-label">Belum Selesai (Antre / Proses)</div>
+                                    <div class="lab-kpi-value text-yellow" id="kpi_reg_belum">0</div>
+                                    <div class="lab-kpi-sub">Antre / verif sampel / uji alat</div>
+                                </div>
+                                <i class="fa fa-hourglass-half lab-kpi-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="lab-kpi-card kpi-red">
+                                <div>
+                                    <div class="lab-kpi-label">Batal</div>
+                                    <div class="lab-kpi-value text-red" id="kpi_reg_batal">0</div>
+                                    <div class="lab-kpi-sub">Kunjungan dibatalkan di antrean</div>
+                                </div>
+                                <i class="fa fa-times-circle lab-kpi-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lab-reg-toolbar">
+                        <div class="lab-reg-toolbar-legend">
+                            <strong>Keterangan Status:</strong>
+                            <span class="label label-success"><i class="fa fa-check"></i> Selesai</span>
+                            <span>Hasil tervalidasi &amp; siap cetak</span>
+                            <span class="label label-warning" style="margin-left:4px;"><i class="fa fa-hourglass-half"></i> Belum</span>
+                            <span>Antre / verif / proses uji</span>
+                            <span class="label label-danger" style="margin-left:4px;"><i class="fa fa-times-circle"></i> Batal</span>
+                            <span>Order dibatalkan</span>
+                        </div>
+                        <div class="lab-reg-toolbar-actions">
+                            <button type="button" id="btnToggleRegChart" class="btn btn-default btn-xs" data-visible="1">
+                                <i class="fa fa-eye-slash"></i> Sembunyikan Grafik
+                            </button>
+                            <button type="button" id="btnExportRegisterExcel" class="btn btn-success btn-xs">
+                                <i class="fa fa-file-excel-o"></i> Ekspor Buku Register (.xls)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="panelGrafikRegister">
+                        <div class="lab-section-card" id="secRegTrend">
+                            <div class="lab-section-header">
+                                <span class="lab-section-title">
+                                    <i class="fa fa-bar-chart text-primary"></i>
+                                    1. <span id="lblRegTrendTitle">Tren Kunjungan Lab</span>
+                                    <small class="text-muted lbl-reg-period-badge" id="lblRegTrendPeriod"></small>
+                                </span>
+                                <button type="button" class="btn btn-default btn-xs btn-lab-collapse" data-target="#bodyRegTrend"><i class="fa fa-minus"></i> Minimize</button>
+                            </div>
+                            <div class="lab-section-body" id="bodyRegTrend">
+                                <div class="lab-chart-wrap" style="height:265px; margin-bottom:10px;"><canvas id="chartRegTrend"></canvas></div>
+                            </div>
+                        </div>
+
+                        <div class="lab-section-card" id="secRegOperasional">
+                            <div class="lab-section-header">
+                                <span class="lab-section-title">
+                                    <i class="fa fa-hospital-o text-green"></i>
+                                    2. Breakdown Pengirim &times; Status &amp; Jenis Pembiayaan
+                                    <small class="text-muted lbl-reg-period-badge"></small>
+                                </span>
+                                <button type="button" class="btn btn-default btn-xs btn-lab-collapse" data-target="#bodyRegOperasional"><i class="fa fa-minus"></i> Minimize</button>
+                            </div>
+                            <div class="lab-section-body" id="bodyRegOperasional">
+                                <div class="row">
+                                    <div class="col-md-7">
+                                        <div class="lab-chart-box">
+                                            <div class="lab-chart-title">
+                                                <span><i class="fa fa-hospital-o text-green"></i> Breakdown Pengirim &times; Status (Urut Terbanyak) <small class="text-muted lbl-reg-period-badge"></small></span>
+                                                <div class="btn-group btn-group-xs" id="grpBreakdownMode">
+                                                    <button type="button" class="btn btn-primary active" data-mode="ruangan">Per Ruangan</button>
+                                                    <button type="button" class="btn btn-default" data-mode="unit">Per Unit</button>
+                                                </div>
+                                            </div>
+                                            <div style="max-height:300px; overflow-y:auto; padding-right:4px;">
+                                                <div id="wrapChartRegRuangan" style="position:relative; height:270px; width:100%;"><canvas id="chartRegRuanganUnit"></canvas></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="lab-chart-box">
+                                            <div class="lab-chart-title">
+                                                <span><i class="fa fa-credit-card text-purple"></i> Breakdown Jenis Pembiayaan (6 Kategori Sheet LAB) <small class="text-muted lbl-reg-period-badge lbl-reg-period-sub"></small></span>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-sm-6"><div style="position:relative; height:245px; width:100%;"><canvas id="chartRegPembiayaan"></canvas></div></div>
+                                                <div class="col-sm-6">
+                                                    <table class="table table-condensed table-bordered" style="font-size:11px; margin-top:10px; margin-bottom:0;">
+                                                        <thead><tr style="background:#f8fafc;"><th>Pembiayaan</th><th class="text-right">Jml</th><th class="text-right">%</th></tr></thead>
+                                                        <tbody id="tblRegPembiayaanBody"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lab-section-card" id="secRegDemografi">
+                            <div class="lab-section-header">
+                                <span class="lab-section-title">
+                                    <i class="fa fa-venus-mars text-purple"></i>
+                                    3. Analisis Demografi &amp; Jenis Kunjungan (Kelamin &times; Baru/Lama &times; Pengirim)
+                                    <small class="text-muted lbl-reg-period-badge"></small>
+                                </span>
+                                <button type="button" class="btn btn-default btn-xs btn-lab-collapse" data-target="#bodyRegDemografi"><i class="fa fa-minus"></i> Minimize</button>
+                            </div>
+                            <div class="lab-section-body" id="bodyRegDemografi">
+                                <div class="row"><div class="col-md-12"><div class="lab-chart-box">
+                                    <div class="lab-chart-title">
+                                        <span><i class="fa fa-bar-chart text-primary"></i> <span id="lblRegDemoTrendTitle">Tren Kunjungan per Jenis Kelamin &times; Baru/Lama</span> <small class="text-muted lbl-reg-period-badge" id="lblRegDemoTrendPeriod"></small></span>
+                                        <div class="btn-group btn-group-xs" id="grpDemoBarMode">
+                                            <button type="button" class="btn btn-primary active" data-mode="unified">1 Bar Gabung</button>
+                                            <button type="button" class="btn btn-default" data-mode="clustered">2 Bar (L vs P)</button>
+                                        </div>
+                                    </div>
+                                    <div class="lab-chart-wrap" style="height:285px;"><canvas id="chartRegDemoTrend"></canvas></div>
+                                </div></div></div>
+
+                                <div class="row">
+                                    <div class="col-md-4 col-sm-12"><div class="lab-chart-box">
+                                        <div class="lab-chart-title"><span><i class="fa fa-pie-chart text-teal"></i> Total Kunjungan (Baru vs Lama) <small class="text-muted lbl-reg-period-badge lbl-reg-period-sub"></small></span></div>
+                                        <div style="position:relative; height:205px; width:100%; margin-bottom:8px;"><canvas id="chartRegDemoTotal"></canvas></div>
+                                        <table class="table table-condensed table-bordered" style="font-size:11px; margin-bottom:0;">
+                                            <thead><tr style="background:#f8fafc;"><th>Jenis Kunjungan</th><th class="text-right">Jml</th><th class="text-right">%</th></tr></thead>
+                                            <tbody id="tblRegDemoTotalBody"></tbody>
+                                        </table>
+                                    </div></div>
+                                    <div class="col-md-4 col-sm-12"><div class="lab-chart-box">
+                                        <div class="lab-chart-title"><span><i class="fa fa-venus-mars text-blue"></i> Total Per Jenis Kelamin <small class="text-muted lbl-reg-period-badge lbl-reg-period-sub"></small></span></div>
+                                        <div style="position:relative; height:205px; width:100%; margin-bottom:8px;"><canvas id="chartRegKelamin"></canvas></div>
+                                        <table class="table table-condensed table-bordered" style="font-size:11px; margin-bottom:0;">
+                                            <thead><tr style="background:#f8fafc;"><th>Jenis Kelamin</th><th class="text-right">Jml</th><th class="text-right">%</th></tr></thead>
+                                            <tbody id="tblRegKelaminBody"></tbody>
+                                        </table>
+                                    </div></div>
+                                    <div class="col-md-4 col-sm-12"><div class="lab-chart-box">
+                                        <div class="lab-chart-title"><span><i class="fa fa-users text-purple"></i> Jenis Kunjungan &times; Jenis Kelamin <small class="text-muted lbl-reg-period-badge lbl-reg-period-sub"></small></span></div>
+                                        <div style="position:relative; height:205px; width:100%; margin-bottom:8px;"><canvas id="chartRegDemoCombo"></canvas></div>
+                                        <table class="table table-condensed table-bordered" style="font-size:11px; margin-bottom:0;">
+                                            <thead><tr style="background:#f8fafc;"><th>Kategori</th><th class="text-right">Jml</th><th class="text-right">%</th></tr></thead>
+                                            <tbody id="tblRegDemoComboBody"></tbody>
+                                        </table>
+                                    </div></div>
+                                </div>
+
+                                <div class="row"><div class="col-md-12"><div class="lab-chart-box">
+                                    <div class="lab-chart-title">
+                                        <span><i class="fa fa-hospital-o text-teal"></i> Breakdown Pengirim (Ruangan / Unit) &times; Jenis Kelamin &times; Baru/Lama (Urut Terbanyak) <small class="text-muted lbl-reg-period-badge"></small></span>
+                                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                            <div class="btn-group btn-group-xs" id="grpDemoPengirimMode">
+                                                <button type="button" class="btn btn-primary active" data-mode="ruangan">Per Ruangan</button>
+                                                <button type="button" class="btn btn-default" data-mode="unit">Per Unit</button>
+                                            </div>
+                                            <div class="btn-group btn-group-xs" id="grpDemoStackMode">
+                                                <button type="button" class="btn btn-primary active" data-mode="detail">4 Segmen (JK &times; B/L)</button>
+                                                <button type="button" class="btn btn-default" data-mode="simple">Baru vs Lama</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div style="max-height:300px; overflow-y:auto; padding-right:4px;">
+                                        <div id="wrapChartRegKunjPengirim" style="position:relative; height:240px; width:100%;"><canvas id="chartRegKunjPengirim"></canvas></div>
+                                    </div>
+                                </div></div></div>
+                            </div>
+                        </div>
+
+                        <div class="lab-section-card" id="secRegTopPem">
+                            <div class="lab-section-header">
+                                <span class="lab-section-title">
+                                    <i class="fa fa-flask text-purple"></i>
+                                    4. Ringkasan Top 10 Jenis Pemeriksaan Lab (Urut Terbanyak)
+                                    <small class="text-muted lbl-reg-period-badge"></small>
+                                </span>
+                                <button type="button" class="btn btn-default btn-xs btn-lab-collapse" data-target="#bodyRegTopPem"><i class="fa fa-minus"></i> Minimize</button>
+                            </div>
+                            <div class="lab-section-body" id="bodyRegTopPem">
+                                <div style="position:relative; height:270px; width:100%; margin-bottom:10px;"><canvas id="chartRegTopPem"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lab-section-card" id="secRegTabel">
+                        <div class="lab-section-header">
+                            <span class="lab-section-title">
+                                <i class="fa fa-table text-primary"></i>
+                                5. Tabel Daftar Kunjungan Pasien Laboratorium
+                                <small class="text-muted lbl-reg-period-badge"></small>
+                            </span>
+                            <button type="button" class="btn btn-default btn-xs btn-lab-collapse" data-target="#bodyRegTabel"><i class="fa fa-minus"></i> Minimize</button>
+                        </div>
+                        <div class="lab-section-body" id="bodyRegTabel" style="padding-bottom:12px;">
+                            <div class="table-responsive">
+                                <table id="tblRegisterLab" class="table table-bordered table-striped table-hover" style="width:100%; font-size:12px;">
+                                    <thead>
+                                        <tr class="bg-light-blue">
+                                            <th width="30">No</th>
+                                            <th width="115">Tgl / Jam Request</th>
+                                            <th width="120">No Periksa / Antrian</th>
+                                            <th width="115">RM &amp; Reg (Uji)</th>
+                                            <th>Pasien (Uji / JK / Umur)</th>
+                                            <th>Unit &amp; Ruangan</th>
+                                            <th width="130">Pembiayaan</th>
+                                            <th>Dokter Pengirim (Uji)</th>
+                                            <th>Dokter PJ Lab (Uji)</th>
+                                            <th width="220">Daftar Test &amp; Spesimen</th>
+                                            <th width="105">Status</th>
+                                            <th width="60">Cek SIMRS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PRATINJAU TAT / SPM -->
+                <div class="tab-pane" id="tab_tat">
+                    <div class="demo-draft-banner">
+                        <i class="fa fa-info-circle"></i>
+                        <strong>Pratinjau Awal (Belum Final):</strong> Tab 2 (Evaluasi TAT/SPM) ini belum masuk tahap penyempurnaan detail karena tim sedang berfokus memfinalisasi <strong>Tab 1 (Buku Register Kunjungan)</strong>. Masukan tetap kami tampung untuk tahap berikutnya.
+                    </div>
+                    <div class="filter-panel-lab">
+                        <div class="reg-filter-row">
+                            <div class="reg-filter-item"><label>Tanggal Awal</label><input type="date" id="tat_tgl_awal" class="form-control input-sm" value="2026-11-01"></div>
+                            <div class="reg-filter-item"><label>Tanggal Akhir</label><input type="date" id="tat_tgl_akhir" class="form-control input-sm" value="2026-11-30"></div>
+                            <div class="reg-filter-item"><label>Unit Pengirim</label><select id="tat_unit_asal" class="form-control input-sm"><option value="all">Semua Unit</option><option value="1">Rawat Jalan</option><option value="2">Rawat Inap</option><option value="3">IGD</option></select></div>
+                            <div class="reg-filter-item"><label>Status</label><select id="tat_status_periksa" class="form-control input-sm"><option value="all">Semua</option><option value="Y">Selesai</option><option value="N">Belum</option></select></div>
+                            <div class="reg-filter-item"><label>Kepatuhan SPM</label><select id="tat_spm_status" class="form-control input-sm"><option value="all">Semua</option><option value="memenuhi">Memenuhi (&le; 60 mnt)</option><option value="melebihi">Melebihi (&gt; 60 mnt)</option><option value="proses">Dalam Proses</option></select></div>
+                            <div class="reg-filter-actions">
+                                <button type="button" id="btnFilterTat" class="btn btn-warning btn-sm"><i class="fa fa-search"></i> Evaluasi</button>
+                                <button type="button" id="btnResetTat" class="btn btn-default btn-sm"><i class="fa fa-refresh"></i></button>
+                                <button type="button" id="btnExportTatExcel" class="btn btn-success btn-sm"><i class="fa fa-file-excel-o"></i> Ekspor .xls</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card"><div><div class="lab-kpi-label">Order Dievaluasi</div><div class="lab-kpi-value" id="kpi_tat_total">0</div></div><i class="fa fa-clock-o lab-kpi-icon"></i></div></div>
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-teal"><div><div class="lab-kpi-label">Rata-rata TAT</div><div class="lab-kpi-value text-teal" id="kpi_tat_avg">0 mnt</div></div><i class="fa fa-tachometer lab-kpi-icon"></i></div></div>
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-green"><div><div class="lab-kpi-label">Capaian SPM (&le; 60 Mnt)</div><div class="lab-kpi-value text-green" id="kpi_tat_pct">0%</div><div class="lab-kpi-sub" id="kpi_tat_memenuhi_sub">0 order</div></div><i class="fa fa-check-circle lab-kpi-icon"></i></div></div>
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-red"><div><div class="lab-kpi-label">Melebihi SPM / Proses</div><div class="lab-kpi-value text-red" id="kpi_tat_melebihi">0 / 0</div><div class="lab-kpi-sub" id="kpi_tat_proses_sub">-</div></div><i class="fa fa-exclamation-triangle lab-kpi-icon"></i></div></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8"><div class="lab-chart-box"><div class="lab-chart-title"><span>Tren Rata-rata TAT Harian vs Batas SPM 60 Menit</span></div><div class="lab-chart-wrap"><canvas id="chartTatDaily"></canvas></div></div></div>
+                        <div class="col-md-4"><div class="lab-chart-box"><div class="lab-chart-title"><span>Distribusi Kepatuhan SPM</span></div><div class="lab-chart-wrap"><canvas id="chartTatSpm"></canvas></div></div></div>
+                    </div>
+                    <div class="table-responsive" style="background:#fff; padding:10px; border:1px solid #e2e8f0; border-radius:6px;">
+                        <table id="tblTatLab" class="table table-bordered table-striped table-hover" style="width:100%; font-size:12px;">
+                            <thead><tr style="background:#d97706; color:#fff;"><th>No</th><th>Tgl Periksa</th><th>No Periksa</th><th>Pasien (Uji)</th><th>Unit &amp; Ruangan</th><th>T1 Order</th><th>T2 Verif</th><th>T4 Alat</th><th>T5 Selesai</th><th>Durasi TAT</th><th>Status</th><th>SPM</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 3: PRATINJAU REKAP SHEET LAB -->
+                <div class="tab-pane" id="tab_rekap">
+                    <div class="demo-draft-banner">
+                        <i class="fa fa-info-circle"></i>
+                        <strong>Pratinjau Awal (Belum Final):</strong> Matriks Rekapitulasi Tahunan Sheet LAB (2025 &amp; 2026) ini ikut ditampilkan agar Tim Lab mendapat gambaran menyeluruh 3 tab sekaligus. Perubahan penyelarasan akhir akan dikerjakan setelah Tab 1 &amp; Tab 2 selesai.
+                    </div>
+                    <div class="filter-panel-lab">
+                        <div class="reg-filter-row">
+                            <div class="reg-filter-item reg-filter-compact"><label>Tahun Rekap</label><select id="rek_tahun" class="form-control input-sm"><option value="2026" selected>2026</option><option value="2025">2025</option></select></div>
+                            <div class="reg-filter-item"><label>Unit / Instalasi</label><select id="rek_unit_filter" class="form-control input-sm"><option value="all">Semua Unit</option><option value="1">Rawat Jalan</option><option value="2">Rawat Inap</option><option value="3">IGD</option></select></div>
+                            <div class="reg-filter-actions">
+                                <button type="button" id="btnLoadRekap" class="btn btn-primary btn-sm"><i class="fa fa-refresh"></i> Muat Rekap</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card"><div><div class="lab-kpi-label">Total Kunjungan Tahunan</div><div class="lab-kpi-value" id="kpi_rek_total">0</div><div class="lab-kpi-sub" id="kpi_rek_scope_sub">-</div></div><i class="fa fa-calendar lab-kpi-icon"></i></div></div>
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-purple"><div><div class="lab-kpi-label">Total Parameter Kegiatan</div><div class="lab-kpi-value text-purple" id="kpi_rek_kegiatan">0</div></div><i class="fa fa-flask lab-kpi-icon"></i></div></div>
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-green"><div><div class="lab-kpi-label">BPJS/JKN vs Bayar/Umum</div><div class="lab-kpi-value text-green" id="kpi_rek_bpjs_umum">0 / 0</div></div><i class="fa fa-credit-card lab-kpi-icon"></i></div></div>
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-teal"><div><div class="lab-kpi-label">Kunjungan Baru vs Lama</div><div class="lab-kpi-value text-teal" id="kpi_rek_baru_lama">0 / 0</div></div><i class="fa fa-user-plus lab-kpi-icon"></i></div></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-5"><div class="lab-chart-box"><div class="lab-chart-title"><span>Tren Kunjungan Bulanan per Unit</span></div><div class="lab-chart-wrap"><canvas id="chartRekMonthly"></canvas></div></div></div>
+                        <div class="col-md-4"><div class="lab-chart-box"><div class="lab-chart-title"><span>Top 10 Pemeriksaan Lab</span></div><div class="lab-chart-wrap"><canvas id="chartRekTopPem"></canvas></div></div></div>
+                        <div class="col-md-3"><div class="lab-chart-box"><div class="lab-chart-title"><span>Komposisi Pembiayaan</span></div><div class="lab-chart-wrap"><canvas id="chartRekCb"></canvas></div></div></div>
+                    </div>
+                    <div id="rekapMatricesContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Cross-Check No Periksa di SIMRS -->
+<div class="modal fade" id="modalCopyNoPeriksa" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#0f172a; color:#fff; padding:10px 14px;">
+                <button type="button" class="close" data-dismiss="modal" style="color:#fff; opacity:0.85;">&times;</button>
+                <h4 class="modal-title" style="font-size:14px;"><i class="fa fa-check-square-o"></i> Cross-Check di SIMRS Asli</h4>
+            </div>
+            <div class="modal-body" style="font-size:12.5px;">
+                <p style="margin-bottom:8px;">Nama pasien &amp; RM di halaman demo disamarkan (<code>Pasien Uji-XXXXX</code>). Gunakan <strong>No Periksa asli</strong> berikut untuk mengecek transaksi asli melalui akun SIMRS Anda:</p>
+                <div class="input-group">
+                    <input type="text" id="txtCopyNp" class="form-control input-sm" readonly style="font-family:monospace; font-weight:700;">
+                    <span class="input-group-btn">
+                        <button type="button" id="btnDoCopyNp" class="btn btn-primary btn-sm"><i class="fa fa-copy"></i> Salin</button>
+                    </span>
+                </div>
+                <small id="lblCopyStatus" class="text-success" style="display:none; margin-top:5px;">Tersalin ke clipboard!</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/js/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/js/dataTables.bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<script src="assets/demo-engine.js?v=20261202"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var $ = window.jQuery;
+    var ENGINE = window.SimrsLabDemoEngine;
+    var DATASET = null;
+
+    var tblRegister = null, tblTat = null;
+    var tatInitialized = false, rekapInitialized = false;
+    var lastRegCharts = null, lastRegSummary = null;
+    var lastTatRes = null, lastRekapRes = null;
+    var currentBreakdownMode = 'ruangan';
+    var currentDemoBarMode = 'unified';
+    var currentDemoPengirimMode = 'ruangan';
+    var currentDemoStackMode = 'detail';
+    var chartInstances = {
+        regTrend: null, regRuanganUnit: null, regPembiayaan: null,
+        regDemoTrend: null, regDemoTotal: null, regKelamin: null,
+        regDemoCombo: null, regKunjPengirim: null, regTopPem: null,
+        tatDaily: null, tatSpm: null, rekMonthly: null, rekTopPem: null, rekCb: null
+    };
+
+    function resizeAllRegCharts() {
+        ['regTrend', 'regRuanganUnit', 'regPembiayaan', 'regDemoTrend', 'regDemoTotal', 'regKelamin', 'regDemoCombo', 'regKunjPengirim', 'regTopPem'].forEach(function (k) {
+            if (chartInstances[k]) chartInstances[k].resize();
+        });
+    }
+    function destroyChart(k) {
+        if (chartInstances[k]) { chartInstances[k].destroy(); chartInstances[k] = null; }
+    }
+    function escapeHtml(s) {
+        if (s === null || s === undefined) return '';
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function formatNum(v) { return Number(v || 0).toLocaleString('id-ID'); }
+    function formatCellNum(v) {
+        var n = Number(v || 0);
+        return '<td class="' + (n > 0 ? 'num num-pos' : 'num num-zero') + '">' + formatNum(n) + '</td>';
+    }
+
+    // Plugins Chart.js v4 (identik dengan SIMRS produksi)
+    var verticalBarTotalPlugin = {
+        id: 'verticalBarTotalPlugin',
+        afterDatasetsDraw: function (chart) {
+            var ctx = chart.ctx, datasets = chart.data.datasets || [], len = (chart.data.labels || []).length;
+            if (!datasets.length) return;
+            ctx.save(); ctx.font = 'bold 10.5px sans-serif'; ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            for (var i = 0; i < len; i++) {
+                var stacks = {}, lineY = null;
+                for (var d = 0; d < datasets.length; d++) {
+                    var meta = chart.getDatasetMeta(d);
+                    if (!meta || meta.hidden || !meta.data[i]) continue;
+                    var el = meta.data[i];
+                    if (datasets[d].isTrendLine) { lineY = el.y; continue; }
+                    var sk = datasets[d].stack || '__default__';
+                    if (!stacks[sk]) stacks[sk] = { total: 0, minY: chart.chartArea.bottom, xPos: el.x };
+                    var val = Number(datasets[d].data[i] || 0);
+                    stacks[sk].total += val;
+                    if (val > 0 && el.y < stacks[sk].minY) { stacks[sk].minY = el.y; stacks[sk].xPos = el.x; }
+                }
+                var skeys = Object.keys(stacks), single = (skeys.length === 1);
+                for (var k = 0; k < skeys.length; k++) {
+                    var st = stacks[skeys[k]];
+                    if (st.total > 0 && st.xPos !== null) {
+                        var topY = st.minY;
+                        if (single && lineY !== null && lineY < topY) topY = lineY;
+                        ctx.fillText(formatNum(st.total), st.xPos, topY - (single ? 7 : 4));
+                    }
+                }
+            }
+            ctx.restore();
+        }
+    };
+
+    var stackedBarSegmentLabelPlugin = {
+        id: 'stackedBarSegmentLabelPlugin',
+        afterDatasetsDraw: function (chart) {
+            var ctx = chart.ctx, datasets = chart.data.datasets || [];
+            if (!datasets.length) return;
+            var isH = (chart.options && chart.options.indexAxis === 'y');
+            ctx.save(); ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(15,23,42,0.72)'; ctx.fillStyle = '#ffffff';
+            for (var d = 0; d < datasets.length; d++) {
+                if (datasets[d].isTrendLine) continue;
+                var meta = chart.getDatasetMeta(d);
+                if (!meta || meta.hidden || !meta.data) continue;
+                var arr = datasets[d].data || [];
+                for (var i = 0; i < meta.data.length; i++) {
+                    var val = Number(arr[i] || 0), el = meta.data[i];
+                    if (val <= 0 || !el) continue;
+                    var txt = formatNum(val);
+                    if (isH) {
+                        if (Math.abs(el.x - el.base) >= 22 && (el.height || 16) >= 13) {
+                            var cx = (el.base + el.x) / 2;
+                            ctx.strokeText(txt, cx, el.y); ctx.fillText(txt, cx, el.y);
+                        }
+                    } else {
+                        if (Math.abs(el.base - el.y) >= 14 && (el.width || 16) >= 12) {
+                            var cy = (el.base + el.y) / 2;
+                            ctx.strokeText(txt, el.x, cy); ctx.fillText(txt, el.x, cy);
+                        }
+                    }
+                }
+            }
+            ctx.restore();
+        }
+    };
+
+    var doughnutCenterTextPlugin = {
+        id: 'doughnutCenterTextPlugin',
+        afterDatasetsDraw: function (chart) {
+            var opts = (chart.options && chart.options.plugins && chart.options.plugins.centerTotal) ? chart.options.plugins.centerTotal : null;
+            if (!opts || !opts.display || !chart.chartArea) return;
+            var arr = (chart.data.datasets && chart.data.datasets[0]) ? chart.data.datasets[0].data : [];
+            var tot = 0;
+            for (var i = 0; i < arr.length; i++) {
+                if (typeof chart.getDataVisibility !== 'function' || chart.getDataVisibility(i)) tot += Number(arr[i] || 0);
+            }
+            var cx = (chart.chartArea.left + chart.chartArea.right) / 2, cy = (chart.chartArea.top + chart.chartArea.bottom) / 2;
+            var ctx = chart.ctx;
+            ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#0f172a'; ctx.fillText(formatNum(tot), cx, cy - 6);
+            ctx.font = '600 10px sans-serif'; ctx.fillStyle = '#64748b'; ctx.fillText(opts.subLabel || 'Total', cx, cy + 10);
+            ctx.restore();
+        }
+    };
+
+    var horizontalStackTotalPlugin = {
+        id: 'horizontalStackTotalPlugin',
+        afterDatasetsDraw: function (chart) {
+            var ctx = chart.ctx, datasets = chart.data.datasets || [], len = (chart.data.labels || []).length;
+            if (!datasets.length) return;
+            ctx.save(); ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            for (var i = 0; i < len; i++) {
+                var total = 0, maxX = chart.chartArea.left, barY = null;
+                for (var d = 0; d < datasets.length; d++) {
+                    var meta = chart.getDatasetMeta(d);
+                    if (!meta || meta.hidden || !meta.data[i]) continue;
+                    total += Number(datasets[d].data[i] || 0);
+                    if (meta.data[i].x > maxX) maxX = meta.data[i].x;
+                    barY = meta.data[i].y;
+                }
+                if (total > 0 && barY !== null) ctx.fillText(formatNum(total), maxX + 6, barY);
+            }
+            ctx.restore();
+        }
+    };
+
+    var doughnutSliceLabelPlugin = {
+        id: 'doughnutSliceLabelPlugin',
+        afterDatasetsDraw: function (chart) {
+            var meta = chart.getDatasetMeta(0);
+            var arr = (chart.data.datasets && chart.data.datasets[0]) ? chart.data.datasets[0].data : [];
+            var labels = chart.data.labels || [];
+            if (!meta || !meta.data || !arr.length) return;
+            var shortMap = {
+                'BAYAR': 'BAYAR', 'ASKES PNS DAERAH': 'ASKES', 'NON PBI PEKERJA MANDIRI': 'NON PBI',
+                'PBI APBN': 'PBI APBN', 'JAMKESDA': 'JAMKESDA', 'GRATIS/DLL': 'GRATIS',
+                'Laki-Laki': 'LAKI-LAKI', 'Perempuan': 'PEREMPUAN', 'Baru': 'BARU', 'Lama': 'LAMA',
+                'Laki-Laki Baru': 'L-BARU', 'Laki-Laki Lama': 'L-LAMA', 'Perempuan Baru': 'P-BARU', 'Perempuan Lama': 'P-LAMA'
+            };
+            var visibleTotal = 0;
+            for (var i = 0; i < arr.length; i++) {
+                if (typeof chart.getDataVisibility !== 'function' || chart.getDataVisibility(i)) visibleTotal += Number(arr[i] || 0);
+            }
+            if (visibleTotal <= 0) return;
+            var ctx = chart.ctx;
+            ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            meta.data.forEach(function (arc, idx) {
+                if (typeof chart.getDataVisibility === 'function' && !chart.getDataVisibility(idx)) return;
+                var val = Number(arr[idx] || 0), pct = (val / visibleTotal) * 100;
+                if (val <= 0 || pct < 4.5) return;
+                var midA = (arc.startAngle + arc.endAngle) / 2, midR = (arc.innerRadius + arc.outerRadius) / 2;
+                var x = arc.x + Math.cos(midA) * midR, y = arc.y + Math.sin(midA) * midR;
+                var lbl = shortMap[String(labels[idx] || '')] || String(labels[idx] || '');
+                ctx.font = 'bold 9.5px sans-serif'; ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(15,23,42,0.78)'; ctx.fillStyle = '#ffffff';
+                ctx.strokeText(lbl, x, y - 5.5); ctx.fillText(lbl, x, y - 5.5);
+                ctx.strokeText(pct.toFixed(1) + '%', x, y + 6.5); ctx.fillText(pct.toFixed(1) + '%', x, y + 6.5);
+            });
+            ctx.restore();
+        }
+    };
+
+    function highlightRegisterMatches($tbody, query) {
+        if (!$tbody || !$tbody.length) return;
+        $tbody.find('mark.lab-search-hl').each(function () {
+            var p = this.parentNode;
+            if (p) { p.replaceChild(document.createTextNode(this.textContent), this); p.normalize(); }
+        });
+        var q = $.trim(String(query || ''));
+        if (!q) return;
+        var tokens = q.split(/\s+/).filter(Boolean), uniq = [];
+        tokens.forEach(function (t) { if (uniq.indexOf(t) === -1) uniq.push(t); });
+        if (!uniq.length) return;
+        uniq.sort(function (a, b) { return b.length - a.length; });
+        var regex = new RegExp('(' + uniq.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+        function walk(node) {
+            if (node.nodeType === 3) {
+                var txt = node.nodeValue; if (!txt) return;
+                regex.lastIndex = 0; if (!regex.test(txt)) return; regex.lastIndex = 0;
+                var frag = document.createDocumentFragment(), last = 0, m;
+                while ((m = regex.exec(txt)) !== null) {
+                    if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+                    var mk = document.createElement('mark'); mk.className = 'lab-search-hl'; mk.textContent = m[0];
+                    frag.appendChild(mk); last = m.index + m[0].length;
+                }
+                if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+                if (node.parentNode) node.parentNode.replaceChild(frag, node);
+            } else if (node.nodeType === 1 && node.tagName !== 'MARK' && node.tagName !== 'BUTTON' && node.tagName !== 'SCRIPT') {
+                Array.prototype.slice.call(node.childNodes).forEach(walk);
+            }
+        }
+        $tbody.find('tr').each(function () {
+            var $tds = $(this).children('td');
+            for (var i = 1; i <= 9; i++) { if ($tds[i]) walk($tds[i]); }
+        });
+    }
+
+    function buildSmartBucketTitle(idx, lbl, ch, sum) {
+        if (ch && Array.isArray(ch.trend_tooltip_titles) && idx !== undefined && idx !== null && ch.trend_tooltip_titles[idx]) {
+            return String(ch.trend_tooltip_titles[idx]);
+        }
+        return String(lbl || '');
+    }
+
+    function renderRuanganOrUnitBreakdown(ch, mode) {
+        var rows = (mode === 'unit') ? (ch.unit_breakdown || []) : (ch.ruangan_breakdown || []);
+        var labels = rows.map(function (r) { return (mode === 'ruangan' && r.unit && r.unit !== 'Lainnya') ? (r.label + ' (' + r.unit + ')') : r.label; });
+        $('#wrapChartRegRuangan').css('height', Math.max(240, rows.length * 30) + 'px');
+        destroyChart('regRuanganUnit');
+        chartInstances.regRuanganUnit = new Chart(document.getElementById('chartRegRuanganUnit'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Selesai', data: rows.map(function (r) { return Number(r.selesai || 0); }), backgroundColor: '#16a34a', borderRadius: 2 },
+                    { label: 'Belum',   data: rows.map(function (r) { return Number(r.belum || 0); }),   backgroundColor: '#f59e0b', borderRadius: 2 },
+                    { label: 'Batal',   data: rows.map(function (r) { return Number(r.batal || 0); }),   backgroundColor: '#dc2626', borderRadius: 2 }
+                ]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                layout: { padding: { right: 36 } },
+                interaction: { mode: 'index', axis: 'y', intersect: false },
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: {
+                        mode: 'index', axis: 'y', intersect: false,
+                        itemSort: function (a, b) { return Number((b.parsed && b.parsed.x) || 0) - Number((a.parsed && a.parsed.x) || 0); },
+                        callbacks: {
+                            footer: function (items) {
+                                var sum = 0; items.forEach(function (it) { sum += Number((it.parsed && it.parsed.x) || 0); });
+                                return 'Total Kunjungan: ' + formatNum(sum);
+                            }
+                        }
+                    }
+                },
+                scales: { x: { stacked: true, beginAtZero: true, grace: '12%', ticks: { precision: 0 } }, y: { stacked: true, ticks: { font: { size: 10.5 } } } }
+            },
+            plugins: [horizontalStackTotalPlugin]
+        });
+    }
+
+    function renderRegDemoTrendChart(ch, sum, barMode) {
+        destroyChart('regDemoTrend');
+        var isClustered = (barMode === 'clustered');
+        var datasets = [
+            { label: 'Laki-Laki - Baru', data: ch.trend_lk_baru || [], backgroundColor: '#1d4ed8', stack: isClustered ? 'laki' : 'demo_all', order: 2, borderRadius: 2, _order: 1 },
+            { label: 'Laki-Laki - Lama', data: ch.trend_lk_lama || [], backgroundColor: '#60a5fa', stack: isClustered ? 'laki' : 'demo_all', order: 2, borderRadius: 2, _order: 2 },
+            { label: 'Perempuan - Baru', data: ch.trend_pr_baru || [], backgroundColor: '#be185d', stack: isClustered ? 'perempuan' : 'demo_all', order: 2, borderRadius: 2, _order: 3 },
+            { label: 'Perempuan - Lama', data: ch.trend_pr_lama || [], backgroundColor: '#f472b6', stack: isClustered ? 'perempuan' : 'demo_all', order: 2, borderRadius: 2, _order: 4 }
+        ];
+        if (!isClustered) {
+            datasets.push({
+                type: 'line', label: 'Garis Tren Total', data: ch.trend_totals || [],
+                borderColor: '#0f172a', backgroundColor: '#0f172a', borderWidth: 2, tension: 0.25,
+                pointRadius: 3, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: '#0f172a', pointBorderWidth: 2,
+                fill: false, stack: 'demo_trend_line', order: 1, isTrendLine: true
+            });
+        }
+        chartInstances.regDemoTrend = new Chart(document.getElementById('chartRegDemoTrend'), {
+            type: 'bar',
+            data: { labels: ch.trend_labels || [], datasets: datasets },
+            options: {
+                responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: {
+                        mode: 'index', intersect: false,
+                        itemSort: function (a, b) { return Number((a.dataset && a.dataset._order) || 99) - Number((b.dataset && b.dataset._order) || 99); },
+                        filter: function (it) { return !(it.dataset && it.dataset.isTrendLine); },
+                        callbacks: {
+                            title: function (items) { return (items && items.length) ? buildSmartBucketTitle(items[0].dataIndex, items[0].label, ch, sum) : ''; },
+                            footer: function (items) {
+                                if (!items || !items.length) return '';
+                                var idx = items[0].dataIndex;
+                                var lb = Number((ch.trend_lk_baru || [])[idx] || 0), ll = Number((ch.trend_lk_lama || [])[idx] || 0);
+                                var pb = Number((ch.trend_pr_baru || [])[idx] || 0), pl = Number((ch.trend_pr_lama || [])[idx] || 0);
+                                return [
+                                    '----------------------------------',
+                                    'Subtotal Laki-Laki : ' + formatNum(lb + ll) + ' (Baru ' + formatNum(lb) + ' | Lama ' + formatNum(ll) + ')',
+                                    'Subtotal Perempuan : ' + formatNum(pb + pl) + ' (Baru ' + formatNum(pb) + ' | Lama ' + formatNum(pl) + ')',
+                                    'Baru: ' + formatNum(lb + pb) + '  |  Lama: ' + formatNum(ll + pl),
+                                    'Total Kunjungan    : ' + formatNum(lb + ll + pb + pl)
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: { x: { stacked: true, ticks: { maxRotation: 45, minRotation: 0, font: { size: 10.5 } } }, y: { stacked: true, beginAtZero: true, grace: '22%', ticks: { precision: 0 } } }
+            },
+            plugins: [verticalBarTotalPlugin, stackedBarSegmentLabelPlugin]
+        });
+    }
+
+    function buildDemoDoughnut(canvasId, instanceKey, labels, values, colors, tbodySelector, centerSub) {
+        var vals = (values || []).map(function (v) { return Number(v || 0); }), lbls = labels || [];
+        var totalSum = vals.reduce(function (a, v) { return a + v; }, 0), html = '';
+        for (var i = 0; i < lbls.length; i++) {
+            var v = vals[i] || 0, pct = totalSum > 0 ? ((v / totalSum) * 100).toFixed(1) : '0.0';
+            html += '<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + colors[i % colors.length] + ';margin-right:5px;"></span>' + escapeHtml(lbls[i]) + '</td><td class="text-right"><strong>' + formatNum(v) + '</strong></td><td class="text-right text-muted">' + pct + '%</td></tr>';
+        }
+        if (lbls.length) {
+            html += '<tr style="background:#f8fafc;font-weight:700;"><td>Total Kunjungan</td><td class="text-right">' + formatNum(totalSum) + '</td><td class="text-right text-muted">' + (totalSum > 0 ? '100.0%' : '0.0%') + '</td></tr>';
+        }
+        $(tbodySelector).html(html);
+        destroyChart(instanceKey);
+        chartInstances[instanceKey] = new Chart(document.getElementById(canvasId), {
+            type: 'doughnut',
+            data: { labels: lbls, datasets: [{ data: vals, backgroundColor: colors, borderWidth: 1.5, borderColor: '#fff' }] },
+            options: {
+                responsive: true, maintainAspectRatio: false, cutout: '48%',
+                plugins: {
+                    legend: { display: false }, centerTotal: { display: true, subLabel: centerSub || 'Total' },
+                    tooltip: { callbacks: { label: function (c) { var v = Number(c.parsed || 0); return c.label + ': ' + formatNum(v) + ' (' + (totalSum > 0 ? ((v / totalSum) * 100).toFixed(1) : '0.0') + '%)'; } } }
+                }
+            },
+            plugins: [doughnutSliceLabelPlugin, doughnutCenterTextPlugin]
+        });
+    }
+
+    function renderRegDemoDoughnuts(ch) {
+        buildDemoDoughnut('chartRegDemoTotal', 'regDemoTotal', ch.baru_lama_labels || ['Baru', 'Lama'], ch.baru_lama_values || [0, 0], ['#0d9488', '#64748b'], '#tblRegDemoTotalBody', 'Total');
+        buildDemoDoughnut('chartRegKelamin', 'regKelamin', ch.kelamin_labels || ['Laki-Laki', 'Perempuan'], ch.kelamin_values || [0, 0], ['#2563eb', '#db2777'], '#tblRegKelaminBody', 'Total');
+        var kg = ch.kunj_gender_values || [0, 0, 0, 0];
+        buildDemoDoughnut('chartRegDemoCombo', 'regDemoCombo', ['Laki-Laki Baru', 'Laki-Laki Lama', 'Perempuan Baru', 'Perempuan Lama'], [kg[0] || 0, kg[1] || 0, kg[2] || 0, kg[3] || 0], ['#1d4ed8', '#60a5fa', '#be185d', '#f472b6'], '#tblRegDemoComboBody', 'Total');
+    }
+
+    function renderRegKunjPengirimChart(ch, pengirimMode, stackMode) {
+        var rows = (pengirimMode === 'unit') ? (ch.unit_breakdown || []) : (ch.ruangan_breakdown || []);
+        var labels = rows.map(function (r) { return (pengirimMode === 'ruangan' && r.unit && r.unit !== 'Lainnya') ? (r.label + ' (' + r.unit + ')') : r.label; });
+        $('#wrapChartRegKunjPengirim').css('height', Math.max(220, rows.length * 32) + 'px');
+        var datasets = (stackMode === 'simple') ? [
+            { label: 'Baru', data: rows.map(function (r) { return Number(r.baru || 0); }), backgroundColor: '#0d9488', borderRadius: 2 },
+            { label: 'Lama', data: rows.map(function (r) { return Number(r.lama || 0); }), backgroundColor: '#64748b', borderRadius: 2 }
+        ] : [
+            { label: 'Laki-Laki - Baru', data: rows.map(function (r) { return Number(r.lk_baru || 0); }), backgroundColor: '#1d4ed8', borderRadius: 2 },
+            { label: 'Laki-Laki - Lama', data: rows.map(function (r) { return Number(r.lk_lama || 0); }), backgroundColor: '#60a5fa', borderRadius: 2 },
+            { label: 'Perempuan - Baru', data: rows.map(function (r) { return Number(r.pr_baru || 0); }), backgroundColor: '#be185d', borderRadius: 2 },
+            { label: 'Perempuan - Lama', data: rows.map(function (r) { return Number(r.pr_lama || 0); }), backgroundColor: '#f472b6', borderRadius: 2 }
+        ];
+        destroyChart('regKunjPengirim');
+        chartInstances.regKunjPengirim = new Chart(document.getElementById('chartRegKunjPengirim'), {
+            type: 'bar', data: { labels: labels, datasets: datasets },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 38 } },
+                interaction: { mode: 'index', axis: 'y', intersect: false },
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: {
+                        mode: 'index', axis: 'y', intersect: false,
+                        callbacks: {
+                            footer: function (items) {
+                                if (!items || !items.length) return '';
+                                var row = rows[items[0].dataIndex] || {};
+                                var lb = Number(row.lk_baru || 0), ll = Number(row.lk_lama || 0), pb = Number(row.pr_baru || 0), pl = Number(row.pr_lama || 0);
+                                return [
+                                    '----------------------------------',
+                                    'Laki-Laki : ' + formatNum(lb + ll) + ' (Baru ' + formatNum(lb) + ' | Lama ' + formatNum(ll) + ')',
+                                    'Perempuan : ' + formatNum(pb + pl) + ' (Baru ' + formatNum(pb) + ' | Lama ' + formatNum(pl) + ')',
+                                    'Baru: ' + formatNum(row.baru || 0) + '  |  Lama: ' + formatNum(row.lama || 0),
+                                    'Total Kunjungan: ' + formatNum(row.total || 0)
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: { x: { stacked: true, beginAtZero: true, grace: '12%', ticks: { precision: 0 } }, y: { stacked: true, ticks: { font: { size: 10.5 } } } }
+            },
+            plugins: [horizontalStackTotalPlugin, stackedBarSegmentLabelPlugin]
+        });
+    }
+
+    function getRegFilterParams() {
+        return {
+            mode_periode: $('#reg_mode_periode').val(), tanggal: $('#reg_tanggal').val(),
+            tgl_awal: $('#reg_tgl_awal').val(), tgl_akhir: $('#reg_tgl_akhir').val(),
+            bulan: $('#reg_bulan').val(), tahun: $('#reg_tahun').val(),
+            unit_asal: $('#reg_unit_asal').val(), cara_bayar: $('#reg_cara_bayar').val(),
+            status_periksa: $('#reg_status_periksa').val()
+        };
+    }
+
+    function renderTab1FromDataset() {
+        if (!DATASET) return;
+        var json = ENGINE.queryTab1(DATASET, getRegFilterParams());
+        var sum = json.summary, ch = json.charts;
+        lastRegCharts = ch; lastRegSummary = sum;
+
+        $('#kpi_reg_total').text(formatNum(sum.total_kunjungan));
+        $('#kpi_reg_selesai').text(formatNum(sum.total_selesai));
+        $('#kpi_reg_belum').text(formatNum(sum.total_belum));
+        $('#kpi_reg_batal').text(formatNum(sum.total_batal));
+        $('#kpi_reg_period_sub').text(sum.period_label || '-');
+        $('#kpi_reg_items_sub').text(formatNum(sum.total_item_tes) + ' item tes tercatat');
+
+        var granText = (ch.trend_granularity === 'jam') ? 'Tren Kunjungan Lab Per Jam'
+            : ((ch.trend_granularity === 'bulan') ? 'Tren Kunjungan Lab Bulanan (Jan-Des)' : 'Tren Kunjungan Harian Lab');
+        $('#lblRegTrendTitle').text(granText);
+        var demoGranText = (ch.trend_granularity === 'jam') ? 'Tren Kunjungan Per Jam menurut Jenis Kelamin &times; Baru/Lama'
+            : ((ch.trend_granularity === 'bulan') ? 'Tren Kunjungan Bulanan menurut Jenis Kelamin &times; Baru/Lama' : 'Tren Kunjungan Harian menurut Jenis Kelamin &times; Baru/Lama');
+        $('#lblRegDemoTrendTitle').html(demoGranText);
+        $('.lbl-reg-period-badge').text(sum.period_label || '');
+
+        var cbLabels = ch.pembiayaan_labels || [], cbVals = ch.pembiayaan_values || [];
+        var cbColors = ['#f59e0b', '#2563eb', '#06b6d4', '#16a34a', '#7c3aed', '#64748b'];
+        var cbSum = cbVals.reduce(function (a, v) { return a + Number(v || 0); }, 0), cbHtml = '';
+        for (var i = 0; i < cbLabels.length; i++) {
+            var v = Number(cbVals[i] || 0), pct = cbSum > 0 ? ((v / cbSum) * 100).toFixed(1) : '0.0';
+            cbHtml += '<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + cbColors[i % cbColors.length] + ';margin-right:5px;"></span>' + escapeHtml(cbLabels[i]) + '</td><td class="text-right"><strong>' + formatNum(v) + '</strong></td><td class="text-right text-muted">' + pct + '%</td></tr>';
+        }
+        $('#tblRegPembiayaanBody').html(cbHtml);
+
+        destroyChart('regTrend');
+        var sArr = ch.trend_selesai || [], bArr = ch.trend_belum || [], xArr = ch.trend_batal || [];
+        var sumArr = function (a) { return a.reduce(function (acc, v) { return acc + Number(v || 0); }, 0); };
+        var statusDs = [
+            { label: 'Selesai', data: sArr, backgroundColor: '#16a34a', stack: 'status_stack', order: 2, borderRadius: 2, _sum: sumArr(sArr) },
+            { label: 'Belum',   data: bArr, backgroundColor: '#f59e0b', stack: 'status_stack', order: 2, borderRadius: 2, _sum: sumArr(bArr) },
+            { label: 'Batal',   data: xArr, backgroundColor: '#dc2626', stack: 'status_stack', order: 2, borderRadius: 2, _sum: sumArr(xArr) }
+        ];
+        statusDs.sort(function (a, b) { return a._sum - b._sum; });
+        statusDs.forEach(function (ds) { delete ds._sum; });
+        statusDs.push({
+            type: 'line', label: 'Garis Tren Total', data: ch.trend_totals || [],
+            borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', borderWidth: 2, tension: 0.25,
+            pointRadius: 3, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: '#1d4ed8', pointBorderWidth: 2,
+            fill: false, stack: 'trend_line_only', order: 1, isTrendLine: true
+        });
+        chartInstances.regTrend = new Chart(document.getElementById('chartRegTrend'), {
+            type: 'bar', data: { labels: ch.trend_labels || [], datasets: statusDs },
+            options: {
+                responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: {
+                        mode: 'index', intersect: false,
+                        itemSort: function (a, b) { return Number((b.parsed && b.parsed.y) || 0) - Number((a.parsed && a.parsed.y) || 0); },
+                        filter: function (c) { return !(c.dataset && c.dataset.isTrendLine); },
+                        callbacks: {
+                            title: function (items) { return (items && items.length) ? buildSmartBucketTitle(items[0].dataIndex, items[0].label, ch, sum) : ''; },
+                            footer: function (items) {
+                                var tot = 0; items.forEach(function (it) { if (!(it.dataset && it.dataset.isTrendLine)) tot += Number((it.parsed && it.parsed.y) || 0); });
+                                return 'Total Kunjungan: ' + formatNum(tot);
+                            }
+                        }
+                    }
+                },
+                scales: { x: { stacked: true, ticks: { maxRotation: 45, minRotation: 0, font: { size: 10.5 } } }, y: { stacked: true, beginAtZero: true, grace: '20%', ticks: { precision: 0 } } }
+            },
+            plugins: [verticalBarTotalPlugin]
+        });
+
+        renderRuanganOrUnitBreakdown(ch, currentBreakdownMode);
+        destroyChart('regPembiayaan');
+        chartInstances.regPembiayaan = new Chart(document.getElementById('chartRegPembiayaan'), {
+            type: 'doughnut',
+            data: { labels: cbLabels, datasets: [{ data: cbVals, backgroundColor: cbColors, borderWidth: 1.5, borderColor: '#fff' }] },
+            options: {
+                responsive: true, maintainAspectRatio: false, cutout: '40%',
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { var val = Number(c.parsed || 0); return c.label + ': ' + formatNum(val) + ' (' + (cbSum > 0 ? ((val / cbSum) * 100).toFixed(1) : '0.0') + '%)'; } } } }
+            },
+            plugins: [doughnutSliceLabelPlugin]
+        });
+
+        renderRegDemoTrendChart(ch, sum, currentDemoBarMode);
+        renderRegDemoDoughnuts(ch);
+        renderRegKunjPengirimChart(ch, currentDemoPengirimMode, currentDemoStackMode);
+
+        destroyChart('regTopPem');
+        chartInstances.regTopPem = new Chart(document.getElementById('chartRegTopPem'), {
+            type: 'bar',
+            data: { labels: ch.top_pem_labels || [], datasets: [{ label: 'Jumlah Tes', data: ch.top_pem_values || [], backgroundColor: '#7c3aed', borderRadius: 3 }] },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 32 } }, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grace: '15%', ticks: { precision: 0 } }, y: { ticks: { font: { size: 10.5 } } } } },
+            plugins: [horizontalStackTotalPlugin]
+        });
+
+        if (!tblRegister) {
+            tblRegister = $('#tblRegisterLab').DataTable({
+                data: json.data || [],
+                order: [], pageLength: 25,
+                columns: [
+                    { data: 'no', className: 'text-center' }, { data: 'tgl_request' }, { data: 'no_order' },
+                    { data: 'no_reg_rm' }, { data: 'pasien_info' }, { data: 'unit_ruangan' },
+                    { data: 'cara_bayar' }, { data: 'dokter_pengirim' }, { data: 'dokter_pj' },
+                    { data: 'layanan_html' }, { data: 'status_badge', className: 'text-center' }, { data: 'aksi', className: 'text-center' }
+                ],
+                columnDefs: [{ targets: [0, 10, 11], searchable: false }, { targets: [0, 11], orderable: false }],
+                initComplete: function () {
+                    var api = this.api(), $fw = $('#tblRegisterLab_filter'), $si = $fw.find('input[type="search"]');
+                    $si.attr('placeholder', 'Ketik No Periksa, Antrian, RM/Reg Uji, Ruangan, Tes...').css({ width: '290px', maxWidth: '100%' });
+                    if (!$fw.find('.lab-search-hint').length) {
+                        $fw.append('<span class="lab-search-hint"><i class="fa fa-info-circle"></i> Cari berdasarkan: No Periksa, No Antrian, RM/Reg Uji, Pasien Uji, Ruangan/Unit, Pembiayaan, Dokter Uji, atau Nama Tes</span>');
+                    }
+                    var timer = null;
+                    $si.off('.DT').on('input keyup', function (e) {
+                        var v = this.value;
+                        if (e.keyCode === 13) { clearTimeout(timer); api.search(v).draw(); return; }
+                        clearTimeout(timer);
+                        timer = setTimeout(function () { if (api.search() !== v) api.search(v).draw(); }, 350);
+                    });
+                },
+                drawCallback: function () { highlightRegisterMatches($('#tblRegisterLab tbody'), this.api().search()); },
+                language: {
+                    emptyTable: 'Tidak ada data kunjungan laboratorium pada periode & filter yang dipilih.',
+                    search: 'Cari Cepat:', lengthMenu: 'Tampilkan _MENU_ baris',
+                    info: 'Menampilkan _START_ s/d _END_ dari _TOTAL_ kunjungan',
+                    paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+                }
+            });
+        } else {
+            tblRegister.clear().rows.add(json.data || []).draw();
+        }
+    }
+
+    function renderTab2FromDataset() {
+        if (!DATASET) return;
+        tatInitialized = true;
+        var json = ENGINE.queryTab2(DATASET, {
+            tgl_awal: $('#tat_tgl_awal').val(), tgl_akhir: $('#tat_tgl_akhir').val(),
+            unit_asal: $('#tat_unit_asal').val(), status_periksa: $('#tat_status_periksa').val(),
+            spm_status: $('#tat_spm_status').val()
+        });
+        lastTatRes = json;
+        var sum = json.summary;
+        $('#kpi_tat_total').text(formatNum(sum.total_dievaluasi));
+        $('#kpi_tat_avg').text(sum.avg_tat_menit + ' mnt');
+        $('#kpi_tat_pct').text(sum.pct_spm + '%');
+        $('#kpi_tat_memenuhi_sub').text(formatNum(sum.cnt_memenuhi) + ' order <= 60 mnt');
+        $('#kpi_tat_melebihi').text(formatNum(sum.cnt_melebihi) + ' / ' + formatNum(sum.cnt_proses));
+        $('#kpi_tat_proses_sub').text('Melebihi SPM: ' + formatNum(sum.cnt_melebihi) + ' | Proses: ' + formatNum(sum.cnt_proses));
+
+        var ch = json.charts, labels = ch.daily_labels || [];
+        destroyChart('tatDaily');
+        chartInstances.tatDaily = new Chart(document.getElementById('chartTatDaily'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Rata-rata TAT Harian (Menit)', data: ch.daily_avg_tat || [], borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.12)', fill: true, tension: 0.25, pointRadius: 3 },
+                    { label: 'Batas Target SPM (60 Menit)', data: labels.map(function () { return 60; }), borderColor: '#dc2626', borderDash: [6, 5], borderWidth: 2, pointRadius: 0, fill: false }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Menit' } } } }
+        });
+        destroyChart('tatSpm');
+        chartInstances.tatSpm = new Chart(document.getElementById('chartTatSpm'), {
+            type: 'doughnut',
+            data: { labels: ch.spm_labels, datasets: [{ data: ch.spm_values, backgroundColor: ['#16a34a', '#dc2626', '#f59e0b'], borderWidth: 1 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+        });
+
+        if (!tblTat) {
+            tblTat = $('#tblTatLab').DataTable({
+                data: json.data || [], order: [], pageLength: 25,
+                columns: [
+                    { data: 'no', className: 'text-center' }, { data: 'tgl_periksa' }, { data: 'no_periksa' },
+                    { data: 'nama_pasien' }, { data: 'unit_ruangan' }, { data: 't1_order', className: 'text-center' },
+                    { data: 't2_sampling', className: 'text-center' }, { data: 't4_uji', className: 'text-center' },
+                    { data: 't5_selesai', className: 'text-center' }, { data: 'durasi_tat', className: 'text-center' },
+                    { data: 'status_periksa', className: 'text-center' }, { data: 'status_spm', className: 'text-center' }
+                ],
+                columnDefs: [{ targets: [0, 10, 11], searchable: false }, { targets: [0], orderable: false }]
+            });
+        } else {
+            tblTat.clear().rows.add(json.data || []).draw();
+        }
+    }
+
+    function buildMatrixBlockHtml(title, headerBg, matrix, badgeText, groupHeaders) {
+        if (!matrix || !matrix.columns) return '';
+        var cols = matrix.columns, html = '<div class="matrix-block"><div class="matrix-block-header" style="background:' + headerBg + ';"><span>' + escapeHtml(title) + '</span><span class="label label-default" style="background:rgba(255,255,255,0.2);color:#fff;font-size:11px;">Total: ' + formatNum(matrix.grand_total) + (badgeText ? ' ' + escapeHtml(badgeText) : '') + '</span></div><div class="matrix-scroll"><table class="table-matrix"><thead>';
+        if (groupHeaders && groupHeaders.length) {
+            html += '<tr><th rowspan="2" class="sticky-col-head" style="background:' + headerBg + ';">BULAN</th>';
+            groupHeaders.forEach(function (g) { html += '<th colspan="' + g.span + '" style="background:' + headerBg + ';">' + escapeHtml(g.label) + '</th>'; });
+            html += '<th rowspan="2" style="background:#1e293b;">JUMLAH</th></tr><tr>';
+            cols.forEach(function (c) { html += '<th style="background:' + headerBg + ';">' + escapeHtml(c) + '</th>'; });
+            html += '</tr>';
+        } else {
+            html += '<tr><th class="sticky-col-head" style="background:' + headerBg + ';">BULAN</th>';
+            cols.forEach(function (c) { html += '<th style="background:' + headerBg + ';">' + escapeHtml(c) + '</th>'; });
+            html += '<th style="background:#1e293b;">JUMLAH</th></tr>';
+        }
+        html += '</thead><tbody>';
+        (matrix.rows || []).forEach(function (r) {
+            html += '<tr><td class="col-bulan">' + escapeHtml(r.bulan) + '</td>';
+            cols.forEach(function (c) { html += formatCellNum((r.vals || {})[c]); });
+            html += '<td class="col-jumlah">' + formatNum(r.jumlah) + '</td></tr>';
+        });
+        html += '<tr class="matrix-total-row"><td class="col-bulan">TOTAL</td>';
+        cols.forEach(function (c) { html += '<td class="num">' + formatNum((matrix.totals || {})[c]) + '</td>'; });
+        html += '<td class="num">' + formatNum(matrix.grand_total) + '</td></tr></tbody></table></div></div>';
+        return html;
+    }
+
+    function buildRuanganBlockHtml(ruanganRows) {
+        var shortMonths = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'], mTot = [0,0,0,0,0,0,0,0,0,0,0,0], grand = 0;
+        var html = '<div class="matrix-block"><div class="matrix-block-header" style="background:#374151;"><span>6. DATA KUNJUNGAN LABORATORIUM BERDASARKAN RUANGAN / POLIKLINIK PENGIRIM</span><span class="label label-default" style="background:rgba(255,255,255,0.2);color:#fff;">' + (ruanganRows ? ruanganRows.length : 0) + ' Ruangan</span></div><div class="matrix-scroll"><table class="table-matrix"><thead><tr><th style="background:#374151;">NO</th><th style="background:#374151;">UNIT</th><th class="sticky-col-head" style="background:#374151;">RUANGAN</th>';
+        shortMonths.forEach(function (m) { html += '<th style="background:#374151;">' + m + '</th>'; });
+        html += '<th style="background:#111827;">TOTAL</th></tr></thead><tbody>';
+        (ruanganRows || []).forEach(function (rg, idx) {
+            html += '<tr><td class="text-center">' + (idx + 1) + '</td><td>' + escapeHtml(rg.unit) + '</td><td class="col-bulan">' + escapeHtml(rg.ruangan) + '</td>';
+            for (var m = 1; m <= 12; m++) { var v = Number((rg.months || {})[m] || 0); mTot[m - 1] += v; html += formatCellNum(v); }
+            var rt = Number(rg.total || 0); grand += rt;
+            html += '<td class="col-jumlah">' + formatNum(rt) + '</td></tr>';
+        });
+        html += '<tr class="matrix-total-row"><td colspan="3" class="col-bulan">TOTAL SELURUH RUANGAN</td>';
+        mTot.forEach(function (v) { html += '<td class="num">' + formatNum(v) + '</td>'; });
+        html += '<td class="num">' + formatNum(grand) + '</td></tr></tbody></table></div></div>';
+        return html;
+    }
+
+    function renderTab3FromDataset() {
+        if (!DATASET) return;
+        rekapInitialized = true;
+        var res = ENGINE.queryTab3(DATASET, $('#rek_tahun').val(), $('#rek_unit_filter').val());
+        if (!res) { $('#rekapMatricesContainer').html('<div class="alert alert-warning">Data rekap tahun ini belum tersedia.</div>'); return; }
+        lastRekapRes = res;
+        $('#kpi_rek_total').text(formatNum(res.total_kunjungan));
+        $('#kpi_rek_scope_sub').text('Tahun ' + res.tahun + ' • ' + $('#rek_unit_filter option:selected').text());
+        $('#kpi_rek_kegiatan').text(formatNum(res.kegiatan ? res.kegiatan.grand_total : 0));
+        var cbTot = (res.pembiayaan && res.pembiayaan.totals) ? res.pembiayaan.totals : {}, uCnt = Number(cbTot['BAYAR / UMUM'] || 0);
+        $('#kpi_rek_bpjs_umum').text(formatNum((res.pembiayaan ? res.pembiayaan.grand_total : 0) - uCnt) + ' / ' + formatNum(uCnt));
+        var kgTot = (res.kunj_gender && res.kunj_gender.totals) ? res.kunj_gender.totals : {};
+        var bCnt = Number(kgTot['BARU LAKI-LAKI'] || 0) + Number(kgTot['BARU PEREMPUAN'] || 0);
+        var lCnt = Number(kgTot['LAMA LAKI-LAKI'] || 0) + Number(kgTot['LAMA PEREMPUAN'] || 0);
+        $('#kpi_rek_baru_lama').text(formatNum(bCnt) + ' / ' + formatNum(lCnt));
+
+        var ch = res.charts || {};
+        destroyChart('rekMonthly');
+        chartInstances.rekMonthly = new Chart(document.getElementById('chartRekMonthly'), {
+            type: 'bar',
+            data: { labels: (ch.bulan_labels || []).map(function (b) { return b.substring(0, 3); }), datasets: [
+                { label: 'Rawat Jalan', data: ch.rajal_monthly || [], backgroundColor: '#2563eb' },
+                { label: 'Rawat Inap', data: ch.ranap_monthly || [], backgroundColor: '#16a34a' },
+                { label: 'IGD', data: ch.igd_monthly || [], backgroundColor: '#dc2626' }
+            ] },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+        });
+        destroyChart('rekTopPem');
+        chartInstances.rekTopPem = new Chart(document.getElementById('chartRekTopPem'), {
+            type: 'bar', data: { labels: ch.top_pem_labels || [], datasets: [{ label: 'Jumlah', data: ch.top_pem_values || [], backgroundColor: '#5B4B8A', borderRadius: 3 }] },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+        });
+        destroyChart('rekCb');
+        chartInstances.rekCb = new Chart(document.getElementById('chartRekCb'), {
+            type: 'doughnut', data: { labels: ch.cb_labels || [], datasets: [{ data: ch.cb_values || [], backgroundColor: ['#f59e0b','#2563eb','#06b6d4','#16a34a','#8b5cf6','#64748b'] }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+        });
+
+        var html = '';
+        html += buildMatrixBlockHtml('1. DATA KUNJUNGAN LABORATORIUM BERDASARKAN JENIS PEMERIKSAAN', '#5B4B8A', res.pemeriksaan, 'item', null);
+        html += '<div class="row"><div class="col-md-8">' + buildMatrixBlockHtml('2. BERDASARKAN JENIS PEMBIAYAAN', '#1D4ED8', res.pembiayaan, 'kunjungan', null) + '</div><div class="col-md-4">' + buildMatrixBlockHtml('3. BERDASARKAN JENIS KELAMIN', '#15803D', res.kelamin, 'pasien', null) + '</div></div>';
+        html += '<div class="row"><div class="col-md-6">' + buildMatrixBlockHtml('4. BERDASARKAN JENIS KUNJUNGAN (BARU / LAMA x GENDER)', '#0F766E', res.kunj_gender, 'kunjungan', null) + '</div><div class="col-md-6">' + buildMatrixBlockHtml('5. BERDASARKAN JENIS KUNJUNGAN x UNIT', '#0369A1', res.kunj_unit, 'kunjungan', null) + '</div></div>';
+        html += buildRuanganBlockHtml(res.ruangan || []);
+        html += buildMatrixBlockHtml('7. DATA KUNJUNGAN LABORATORIUM BERDASARKAN JENIS KEGIATAN', '#C2410C', res.kegiatan, 'parameter', [{ label: 'HEMATOLOGI', span: 6 }, { label: 'KIMIA KLINIK', span: 8 }, { label: 'URINALISA / SEROLOGI / NAPZA / LAINNYA', span: 6 }]);
+        $('#rekapMatricesContainer').html(html);
+    }
+
+    function syncRegPeriodInputs() {
+        var mode = $('#reg_mode_periode').val();
+        $('.reg-period-grp').hide();
+        $('.reg-grp-' + mode).show();
+    }
+
+    function activateUnlockedApp(testerName, data) {
+        DATASET = data;
+        var m = data.meta || {};
+        $('#lblDemoTester').text(testerName);
+        $('#lblDemoDatasetRange').text((m.dataset_start || '') + ' s/d ' + (m.dataset_end || ''));
+        $('#lblDemoTotalAll').text(formatNum((m.counts && m.counts.tab1) || 0));
+        $('#lblDemoGeneratedAt').text('Update terakhir: ' + (m.generated_at || '-'));
+
+        $('#demoLoginGate').hide();
+        $('#demoMainApp').fadeIn(150, function () {
+            syncRegPeriodInputs();
+            renderTab1FromDataset();
+        });
+    }
+
+    // Unlock Handlers
+    $('#btnTogglePin').on('click', function () {
+        var $inp = $('#demoPinInput');
+        var isPwd = ($inp.attr('type') === 'password');
+        $inp.attr('type', isPwd ? 'text' : 'password');
+        $(this).find('i').toggleClass('fa-eye fa-eye-slash');
+    });
+
+    function runUnlock(tester, pin, silent) {
+        var $btn = $('#btnUnlockDemo'), $al = $('#demoGateAlert');
+        $al.hide();
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Mengunduh &amp; mendekripsi...');
+        ENGINE.decryptDemoDataset(pin).then(function (data) {
+            try {
+                sessionStorage.setItem('simrs_lab_demo_pin', pin);
+                sessionStorage.setItem('simrs_lab_demo_tester', tester);
+            } catch (e) {}
+            $btn.prop('disabled', false).html('<i class="fa fa-unlock-alt"></i> Buka &amp; Dekripsi Portal Demo');
+            activateUnlockedApp(tester, data);
+        }).catch(function (err) {
+            try { sessionStorage.removeItem('simrs_lab_demo_pin'); } catch (e) {}
+            $btn.prop('disabled', false).html('<i class="fa fa-unlock-alt"></i> Buka &amp; Dekripsi Portal Demo');
+            if (!silent) {
+                $al.text('Gagal membuka portal: PIN salah atau file gagal didekripsi (' + (err && err.message ? err.message : 'Error') + ').').show();
+            }
+        });
+    }
+
+    $('#formDemoUnlock').on('submit', function (e) {
+        e.preventDefault();
+        var tester = $.trim($('#demoTesterName').val()) || 'Tim Lab RSJ';
+        var pin = $.trim($('#demoPinInput').val());
+        if (!pin) return;
+        runUnlock(tester, pin, false);
+    });
+
+    $('#btnLockDemo').on('click', function () {
+        DATASET = null;
+        try {
+            sessionStorage.removeItem('simrs_lab_demo_pin');
+            sessionStorage.removeItem('simrs_lab_demo_tester');
+        } catch (e) {}
+        $('#demoPinInput').val('');
+        $('#demoMainApp').hide();
+        $('#demoLoginGate').fadeIn(150);
+    });
+
+    // Tab 1 UI Events
+    $('#reg_mode_periode').on('change', syncRegPeriodInputs);
+    $('#btnFilterRegister').on('click', renderTab1FromDataset);
+    $('#btnResetRegister').on('click', function () {
+        $('#reg_mode_periode').val('bulanan'); syncRegPeriodInputs();
+        $('#reg_bulan').val('11'); $('#reg_tahun').val('2026');
+        $('#reg_unit_asal').val('all'); $('#reg_cara_bayar').val('all'); $('#reg_status_periksa').val('all');
+        renderTab1FromDataset();
+    });
+    $('#grpBreakdownMode').on('click', 'button', function () {
+        var mode = $(this).data('mode'); if (!mode || mode === currentBreakdownMode) return;
+        currentBreakdownMode = mode; $('#grpBreakdownMode button').removeClass('btn-primary active').addClass('btn-default'); $(this).removeClass('btn-default').addClass('btn-primary active');
+        if (lastRegCharts) renderRuanganOrUnitBreakdown(lastRegCharts, mode);
+    });
+    $('#grpDemoBarMode').on('click', 'button', function () {
+        var mode = $(this).data('mode'); if (!mode || mode === currentDemoBarMode) return;
+        currentDemoBarMode = mode; $('#grpDemoBarMode button').removeClass('btn-primary active').addClass('btn-default'); $(this).removeClass('btn-default').addClass('btn-primary active');
+        if (lastRegCharts) renderRegDemoTrendChart(lastRegCharts, lastRegSummary, mode);
+    });
+    $('#grpDemoPengirimMode').on('click', 'button', function () {
+        var mode = $(this).data('mode'); if (!mode || mode === currentDemoPengirimMode) return;
+        currentDemoPengirimMode = mode; $('#grpDemoPengirimMode button').removeClass('btn-primary active').addClass('btn-default'); $(this).removeClass('btn-default').addClass('btn-primary active');
+        if (lastRegCharts) renderRegKunjPengirimChart(lastRegCharts, currentDemoPengirimMode, currentDemoStackMode);
+    });
+    $('#grpDemoStackMode').on('click', 'button', function () {
+        var mode = $(this).data('mode'); if (!mode || mode === currentDemoStackMode) return;
+        currentDemoStackMode = mode; $('#grpDemoStackMode button').removeClass('btn-primary active').addClass('btn-default'); $(this).removeClass('btn-default').addClass('btn-primary active');
+        if (lastRegCharts) renderRegKunjPengirimChart(lastRegCharts, currentDemoPengirimMode, currentDemoStackMode);
+    });
+    $('#tab_register').on('click', '.btn-lab-collapse', function () {
+        var $btn = $(this), $body = $($btn.data('target'));
+        if (!$body.length) return;
+        var willOpen = !$body.is(':visible');
+        $body.slideToggle(180, function () { if (willOpen) resizeAllRegCharts(); });
+        $btn.toggleClass('btn-default btn-info').html(willOpen ? '<i class="fa fa-minus"></i> Minimize' : '<i class="fa fa-plus"></i> Expand');
+    });
+    $('#btnToggleRegChart').on('click', function () {
+        var $btn = $(this), isVis = ($btn.attr('data-visible') !== '0');
+        if (isVis) {
+            $('#panelGrafikRegister').slideUp(200);
+            $btn.attr('data-visible', '0').removeClass('btn-default').addClass('btn-info').html('<i class="fa fa-eye"></i> Tampilkan Grafik');
+        } else {
+            $('#panelGrafikRegister .lab-section-body').show();
+            $('#panelGrafikRegister .btn-lab-collapse').removeClass('btn-info').addClass('btn-default').html('<i class="fa fa-minus"></i> Minimize');
+            $('#panelGrafikRegister').slideDown(200, resizeAllRegCharts);
+            $btn.attr('data-visible', '1').removeClass('btn-info').addClass('btn-default').html('<i class="fa fa-eye-slash"></i> Sembunyikan Grafik');
+        }
+    });
+    $('#btnExportRegisterExcel').on('click', function () {
+        if (DATASET) ENGINE.exportTab1Excel(DATASET, getRegFilterParams());
+    });
+
+    // Cross-Check No Periksa modal
+    $('#tblRegisterLab').on('click', '.btn-demo-copy-np', function () {
+        var np = $(this).data('np');
+        $('#txtCopyNp').val(np);
+        $('#lblCopyStatus').hide();
+        $('#modalCopyNoPeriksa').modal('show');
+    });
+    $('#btnDoCopyNp').on('click', function () {
+        var txt = $('#txtCopyNp').val();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () { $('#lblCopyStatus').show(); });
+        } else {
+            $('#txtCopyNp').select();
+            document.execCommand('copy');
+            $('#lblCopyStatus').show();
+        }
+    });
+
+    // Tab 2 & Tab 3 events
+    $('#btnFilterTat').on('click', renderTab2FromDataset);
+    $('#btnResetTat').on('click', function () {
+        $('#tat_tgl_awal').val('2026-11-01'); $('#tat_tgl_akhir').val('2026-11-30');
+        $('#tat_unit_asal').val('all'); $('#tat_status_periksa').val('all'); $('#tat_spm_status').val('all');
+        renderTab2FromDataset();
+    });
+    $('#btnExportTatExcel').on('click', function () {
+        if (!DATASET) return;
+        ENGINE.exportTab2Excel(DATASET, {
+            tgl_awal: $('#tat_tgl_awal').val(), tgl_akhir: $('#tat_tgl_akhir').val(),
+            unit_asal: $('#tat_unit_asal').val(), status_periksa: $('#tat_status_periksa').val(),
+            spm_status: $('#tat_spm_status').val()
+        });
+    });
+    $('#btnLoadRekap, #rek_tahun, #rek_unit_filter').on('click change', function (e) {
+        if (e.type === 'click' && (this.id === 'rek_tahun' || this.id === 'rek_unit_filter')) return;
+        renderTab3FromDataset();
+    });
+    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+        var target = $(e.target).attr('href');
+        if (target === '#tab_register') resizeAllRegCharts();
+        else if (target === '#tab_tat') { if (!tatInitialized) renderTab2FromDataset(); }
+        else if (target === '#tab_rekap') { if (!rekapInitialized) renderTab3FromDataset(); }
+    });
+
+    // Auto-unlock jika masih ada sesi aktif di tab browser ini
+    try {
+        var savedPin = sessionStorage.getItem('simrs_lab_demo_pin');
+        var savedTester = sessionStorage.getItem('simrs_lab_demo_tester');
+        if (savedPin) {
+            $('#demoTesterName').val(savedTester || 'Tim Lab RSJ');
+            runUnlock(savedTester || 'Tim Lab RSJ', savedPin, true);
+        }
+    } catch (e) {}
+});
+</script>
+</body>
+</html>
