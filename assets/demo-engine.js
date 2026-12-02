@@ -676,13 +676,757 @@
         downloadXlsBlob(fname, out.join(''));
     }
 
+    function formatNumId(v) {
+        return Number(v || 0).toLocaleString('id-ID');
+    }
+
+    function formatPctId(num, denom) {
+        if (!denom || denom <= 0) return '0,0%';
+        return ((Number(num || 0) / Number(denom)) * 100).toFixed(1).replace('.', ',') + '%';
+    }
+
+    function formatTglIndo(ymd) {
+        var dt = parseYmdLocal(ymd);
+        if (!dt) return String(ymd || '');
+        return pad2(dt.getDate()) + ' ' + BULAN_NAMES[dt.getMonth() + 1] + ' ' + dt.getFullYear();
+    }
+
+    function resolveUnitLabel(uid) {
+        var u = String(uid || 'all');
+        if (u === '1') return 'Rawat Jalan';
+        if (u === '2') return 'Rawat Inap';
+        if (u === '3') return 'IGD';
+        return 'Semua Unit';
+    }
+
+    function getUnitKey(uid) {
+        var u = Number(uid || 0);
+        if (u === 1) return 'rajal';
+        if (u === 2) return 'ranap';
+        if (u === 3) return 'igd';
+        return 'lainnya';
+    }
+
+    function parseReportSections(raw, allowed, defList) {
+        var parts = String(raw || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var out = [];
+        for (var i = 0; i < parts.length; i++) {
+            if (allowed.indexOf(parts[i]) !== -1 && out.indexOf(parts[i]) === -1) {
+                out.push(parts[i]);
+            }
+        }
+        return out.length ? out : defList.slice();
+    }
+
+    function buildAdaptiveBuckets(period, timestamps, allowHourly) {
+        var bulanUpper = ['', 'JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+        var buckets = {};
+        var bucketOrder = [];
+        var mode = period.mode;
+
+        if (mode === 'harian') {
+            if (allowHourly) {
+                var minH = 6, maxH = 21;
+                for (var i = 0; i < timestamps.length; i++) {
+                    var hm = timestamps[i].hm;
+                    if (hm) {
+                        var h = Number(String(hm).slice(0, 2));
+                        if (!isNaN(h)) {
+                            if (h < minH) minH = h;
+                            if (h > maxH) maxH = h;
+                        }
+                    }
+                }
+                for (var hr = minH; hr <= maxH; hr++) {
+                    var hk = pad2(hr);
+                    buckets[hk] = hk + ':00 - ' + hk + ':59';
+                    bucketOrder.push(hk);
+                }
+                return { granularity: 'jam', col_label: 'WAKTU / JAM', buckets: buckets, order: bucketOrder };
+            }
+            var dk = period.start_date;
+            buckets[dk] = formatDmy(dk);
+            bucketOrder.push(dk);
+            return { granularity: 'hari', col_label: 'TANGGAL', buckets: buckets, order: bucketOrder };
+        }
+
+        if (mode === 'tahunan') {
+            for (var m = 1; m <= 12; m++) {
+                var mk = pad2(m);
+                buckets[mk] = bulanUpper[m];
+                bucketOrder.push(mk);
+            }
+            return { granularity: 'bulan', col_label: 'BULAN', buckets: buckets, order: bucketOrder };
+        }
+
+        if (mode === 'semua') {
+            var minY = null, maxY = null;
+            for (var ti = 0; ti < timestamps.length; ti++) {
+                var yVal = Number(String(timestamps[ti].ymd || '').slice(0, 4));
+                if (!isNaN(yVal) && yVal >= 2000) {
+                    if (minY === null || yVal < minY) minY = yVal;
+                    if (maxY === null || yVal > maxY) maxY = yVal;
+                }
+            }
+            if (minY === null || maxY === null) {
+                minY = (new Date()).getFullYear();
+                maxY = minY;
+            }
+            for (var yy = minY; yy <= maxY; yy++) {
+                var yk = String(yy);
+                buckets[yk] = 'TAHUN ' + yk;
+                bucketOrder.push(yk);
+            }
+            return { granularity: 'tahun', col_label: 'TAHUN', buckets: buckets, order: bucketOrder };
+        }
+
+        var d1 = parseYmdLocal(period.start_date);
+        var d2 = parseYmdLocal(period.end_date);
+        var diffDays = (d1 && d2) ? Math.round((d2.getTime() - d1.getTime()) / 86400000) : 0;
+
+        if (mode === 'rentang' && diffDays > 62) {
+            var currM = new Date(d1.getFullYear(), d1.getMonth(), 1);
+            var endM = new Date(d2.getFullYear(), d2.getMonth(), 1);
+            var guard = 0;
+            while (currM <= endM && guard < 60) {
+                var ymk = currM.getFullYear() + '-' + pad2(currM.getMonth() + 1);
+                buckets[ymk] = String(BULAN_SHORT[currM.getMonth() + 1] || '').toUpperCase() + ' ' + currM.getFullYear();
+                bucketOrder.push(ymk);
+                currM.setMonth(currM.getMonth() + 1);
+                guard++;
+            }
+            return { granularity: 'bulan_tahun', col_label: 'BULAN', buckets: buckets, order: bucketOrder };
+        }
+
+        var currD = parseYmdLocal(period.start_date);
+        var endD = parseYmdLocal(period.end_date);
+        var steps = 0;
+        while (currD && endD && currD <= endD && steps < 65) {
+            var ymdKey = formatYmd(currD);
+            buckets[ymdKey] = formatDmy(ymdKey);
+            bucketOrder.push(ymdKey);
+            currD.setDate(currD.getDate() + 1);
+            steps++;
+        }
+        return { granularity: 'hari', col_label: 'TANGGAL', buckets: buckets, order: bucketOrder };
+    }
+
+    function extractBucketKey(ymd, hm, gran) {
+        if (gran === 'jam') return String(hm || '00:00').slice(0, 2);
+        if (gran === 'bulan') return String(ymd || '').slice(5, 7);
+        if (gran === 'bulan_tahun') return String(ymd || '').slice(0, 7);
+        if (gran === 'tahun') return String(ymd || '').slice(0, 4);
+        return String(ymd || '');
+    }
+
+    function queryTab2Pemeriksaan(dataset, params) {
+        params = params || {};
+        var res = filterTab1Rows(dataset, {
+            mode_periode: params.mode_periode || 'bulanan',
+            tanggal: params.tanggal,
+            tgl_awal: params.tgl_awal,
+            tgl_akhir: params.tgl_akhir,
+            bulan: params.bulan,
+            tahun: params.tahun,
+            unit_asal: params.unit_asal || 'all',
+            cara_bayar: 'all',
+            status_periksa: params.status_periksa || 'all'
+        });
+        var period = res.period;
+        var rows = res.rows;
+        var unitAsal = String(params.unit_asal || 'all');
+        var statusPeriksa = String(params.status_periksa || 'all');
+
+        var topMap = {};
+        var totalItemPem = 0;
+        var tsList = [];
+        for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            tsList.push({ ymd: r.ymd, hm: r.hm });
+            var uKey = getUnitKey(r.uid);
+            var items = Array.isArray(r.items) ? r.items : [];
+            for (var j = 0; j < items.length; j++) {
+                var lay = String(items[j] || '').trim();
+                if (!lay) continue;
+                if (!topMap[lay]) {
+                    topMap[lay] = { nama: lay, spesimen: detectSpesimenNama(lay), rajal: 0, ranap: 0, igd: 0, lainnya: 0, total: 0, pct: 0 };
+                }
+                topMap[lay][uKey]++;
+                topMap[lay].total++;
+                totalItemPem++;
+            }
+        }
+
+        var adaptive = buildAdaptiveBuckets(period, tsList, false);
+        if (period.mode === 'semua' && adaptive.order.length) {
+            var minY = adaptive.order[0];
+            var maxY = adaptive.order[adaptive.order.length - 1];
+            period.period_label = (minY === maxY) ? ('Seluruh Periode (' + minY + ')') : ('Seluruh Periode (' + minY + ' - ' + maxY + ')');
+        }
+
+        var COLS_PEMERIKSAAN = [
+            'HEMATOLOGI', 'CHOLESTEROL', 'TRIGLISERIN', 'UREUM', 'CREATININ',
+            'GD PUASA', 'GDPP', 'GDS', 'SGPT', 'SGOT', 'AS. URAT', 'PP TEST',
+            'URINE', 'COCAIN', 'OPIATE/MOP', 'AMPHETAMIN/METHE', 'CANABIS/THC',
+            'BENZO', 'MALARIA', 'WIDAL', 'HBSAg', 'HIV', 'ELEKTROLIT', 'LAINNYA'
+        ];
+        var KEGIATAN_DEFS = [
+            ['HEMATOLOGI', 'HEMOGLOBIN'],
+            ['HEMATOLOGI', 'EOSINOFIL'],
+            ['HEMATOLOGI', 'ERITROSIT'],
+            ['HEMATOLOGI', 'LEUKOSIT'],
+            ['HEMATOLOGI', 'TROMBOSIT'],
+            ['HEMATOLOGI', 'HEMATOKRIT'],
+            ['KIMIA KLINIK', 'ASAM URAT'],
+            ['KIMIA KLINIK', 'KREATININ'],
+            ['KIMIA KLINIK', 'UREA/BUN'],
+            ['KIMIA KLINIK', 'GLUKOSA'],
+            ['KIMIA KLINIK', 'KOLESTEROL TOTAL'],
+            ['KIMIA KLINIK', 'TRIGLISERIDA'],
+            ['KIMIA KLINIK', 'GOT'],
+            ['KIMIA KLINIK', 'GPT'],
+            ['URINALISA / SEROLOGI / NAPZA / LAINNYA', 'TES KEHAMILAN'],
+            ['URINALISA / SEROLOGI / NAPZA / LAINNYA', 'URINALISA'],
+            ['URINALISA / SEROLOGI / NAPZA / LAINNYA', 'WIDAL'],
+            ['URINALISA / SEROLOGI / NAPZA / LAINNYA', 'HBSAg / HIV'],
+            ['URINALISA / SEROLOGI / NAPZA / LAINNYA', 'NAPZA'],
+            ['URINALISA / SEROLOGI / NAPZA / LAINNYA', 'ELEKTROLIT']
+        ];
+        var COLS_KEGIATAN = KEGIATAN_DEFS.map(function (d) { return d[1]; });
+        var KEG_GROUP_MAP = {};
+        KEGIATAN_DEFS.forEach(function (d) { KEG_GROUP_MAP[d[1]] = d[0]; });
+
+        var catPemUnit = {};
+        COLS_PEMERIKSAAN.forEach(function (c) {
+            catPemUnit[c] = { kategori: c, rajal: 0, ranap: 0, igd: 0, lainnya: 0, total: 0, pct: 0 };
+        });
+        var kegUnit = {};
+        KEGIATAN_DEFS.forEach(function (d) {
+            kegUnit[d[1]] = { kelompok: d[0], parameter: d[1], rajal: 0, ranap: 0, igd: 0, lainnya: 0, total: 0, pct: 0 };
+        });
+        var kelompokTotals = {
+            'HEMATOLOGI': 0,
+            'KIMIA KLINIK': 0,
+            'URINALISA / SEROLOGI / NAPZA / LAINNYA': 0
+        };
+
+        function initMat(cols) {
+            var matRowsMap = {};
+            var matTotals = {};
+            cols.forEach(function (c) { matTotals[c] = 0; });
+            adaptive.order.forEach(function (bk) {
+                var vals = {};
+                cols.forEach(function (c) { vals[c] = 0; });
+                matRowsMap[bk] = { label: adaptive.buckets[bk], vals: vals, jumlah: 0 };
+            });
+            return { col_label: adaptive.col_label, columns: cols, rowsMap: matRowsMap, totals: matTotals, grand_total: 0 };
+        }
+
+        var matPem = initMat(COLS_PEMERIKSAAN);
+        var matKeg = initMat(COLS_KEGIATAN);
+
+        var catDaily = (dataset && dataset.tab2_cat_daily) ? dataset.tab2_cat_daily : [];
+        for (var ci = 0; ci < catDaily.length; ci++) {
+            var cr = catDaily[ci];
+            if (cr.ymd < period.start_date || cr.ymd > period.end_date) continue;
+            if (unitAsal !== 'all' && String(cr.uid) !== unitAsal) continue;
+            if (statusPeriksa !== 'all' && cr.st !== statusPeriksa) continue;
+            var pCat = cr.c;
+            if (!catPemUnit[pCat]) continue;
+            var cnt = Number(cr.n || 0);
+            var cuKey = getUnitKey(cr.uid);
+            catPemUnit[pCat][cuKey] += cnt;
+            catPemUnit[pCat].total += cnt;
+            var cbk = extractBucketKey(cr.ymd, '00:00', adaptive.granularity);
+            if (matPem.rowsMap[cbk]) {
+                matPem.rowsMap[cbk].vals[pCat] += cnt;
+                matPem.rowsMap[cbk].jumlah += cnt;
+                matPem.totals[pCat] += cnt;
+                matPem.grand_total += cnt;
+            }
+        }
+
+        var kegDaily = (dataset && dataset.tab2_keg_daily) ? dataset.tab2_keg_daily : [];
+        for (var ki = 0; ki < kegDaily.length; ki++) {
+            var kr = kegDaily[ki];
+            if (kr.ymd < period.start_date || kr.ymd > period.end_date) continue;
+            if (unitAsal !== 'all' && String(kr.uid) !== unitAsal) continue;
+            if (statusPeriksa !== 'all' && kr.st !== statusPeriksa) continue;
+            var kCat = kr.k;
+            if (!kegUnit[kCat]) continue;
+            var kCnt = Number(kr.n || 0);
+            var kuKey = getUnitKey(kr.uid);
+            kegUnit[kCat][kuKey] += kCnt;
+            kegUnit[kCat].total += kCnt;
+            kelompokTotals[KEG_GROUP_MAP[kCat]] += kCnt;
+            var kbk = extractBucketKey(kr.ymd, '00:00', adaptive.granularity);
+            if (matKeg.rowsMap[kbk]) {
+                matKeg.rowsMap[kbk].vals[kCat] += kCnt;
+                matKeg.rowsMap[kbk].jumlah += kCnt;
+                matKeg.totals[kCat] += kCnt;
+                matKeg.grand_total += kCnt;
+            }
+        }
+
+        var topList = Object.keys(topMap).map(function (k) { return topMap[k]; })
+            .sort(function (a, b) { return b.total - a.total; });
+        topList.forEach(function (tp) {
+            tp.pct = (totalItemPem > 0) ? Math.round((tp.total / totalItemPem) * 1000) / 10 : 0;
+        });
+
+        var catList = Object.keys(catPemUnit).map(function (k) { return catPemUnit[k]; })
+            .sort(function (a, b) { return b.total - a.total; });
+        catList.forEach(function (row) {
+            row.pct = (matPem.grand_total > 0) ? Math.round((row.total / matPem.grand_total) * 1000) / 10 : 0;
+        });
+
+        var kegList = KEGIATAN_DEFS.map(function (d) { return kegUnit[d[1]]; });
+        kegList.forEach(function (row) {
+            row.pct = (matKeg.grand_total > 0) ? Math.round((row.total / matKeg.grand_total) * 1000) / 10 : 0;
+        });
+
+        var matPemOut = {
+            col_label: matPem.col_label,
+            columns: matPem.columns,
+            rows: adaptive.order.map(function (bk) { return matPem.rowsMap[bk]; }),
+            totals: matPem.totals,
+            grand_total: matPem.grand_total
+        };
+        var matKegOut = {
+            col_label: matKeg.col_label,
+            columns: matKeg.columns,
+            rows: adaptive.order.map(function (bk) { return matKeg.rowsMap[bk]; }),
+            totals: matKeg.totals,
+            grand_total: matKeg.grand_total
+        };
+
+        var top10 = topList.slice(0, 10);
+        var top20 = topList.slice(0, 20);
+        var top1 = topList.length ? topList[0] : { nama: '-', total: 0 };
+
+        return {
+            period: period,
+            params: params,
+            summary: {
+                total_item_pemeriksaan: totalItemPem,
+                total_kategori_pem: matPem.grand_total,
+                total_parameter_kegiatan: matKeg.grand_total,
+                total_kunjungan: rows.length,
+                top1_nama: top1.nama,
+                top1_jml: top1.total,
+                period_label: period.period_label,
+                mode_periode: period.mode
+            },
+            charts: {
+                top10_labels: top10.map(function (r) { return r.nama; }),
+                top10_values: top10.map(function (r) { return r.total; }),
+                top20: top20,
+                top_unit_items: topList.slice(0, 15),
+                kelompok_labels: Object.keys(kelompokTotals),
+                kelompok_values: Object.keys(kelompokTotals).map(function (k) { return kelompokTotals[k]; })
+            },
+            tables: {
+                top_pemeriksaan: topList,
+                kategori_pem: catList,
+                kegiatan: kegList
+            },
+            matrices: {
+                pemeriksaan: matPemOut,
+                kegiatan: matKegOut
+            }
+        };
+    }
+
+    function getAppBaseHref() {
+        if (!global.location || !global.location.href) return '';
+        return String(global.location.href).replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+    }
+
+    function renderReportDocStart(title, isExcel, orient) {
+        orient = (orient === 'portrait') ? 'portrait' : 'landscape';
+        var baseHref = getAppBaseHref();
+        var out = [];
+        if (isExcel) {
+            out.push('<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">');
+            out.push('<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><title>' + escHtml(title) + '</title>');
+            out.push('<style>body{font-family:Arial,sans-serif;font-size:11px;}table{border-collapse:collapse;width:100%;margin-bottom:14px;}th{background-color:#0f3a68;color:#fff;border:1px solid #000;padding:6px;text-align:center;font-weight:bold;}td{border:1px solid #000;padding:5px;vertical-align:middle;}.num{text-align:right;}.text-center{text-align:center;}.bold{font-weight:bold;}.sum-col{background-color:#fef3c7;font-weight:bold;}.total-row td{background-color:#fde68a;font-weight:bold;}.pct-row td{background-color:#f1f5f9;font-weight:bold;color:#334155;}.str{mso-number-format:"\\@";}.block-title{font-size:12px;font-weight:bold;margin:12px 0 4px 0;color:#0f172a;}.note-igd{font-size:10px;font-style:italic;color:#475569;margin:4px 0 10px 0;}</style></head><body>');
+            return out.join('');
+        }
+
+        out.push('<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + escHtml(title) + '</title>');
+        if (baseHref) out.push('<base href="' + escHtml(baseHref) + '">');
+        out.push('<style id="dynPageOrientation">@page { size: A4 ' + orient + '; margin: 10mm 12mm; }</style>');
+        out.push('<style>*{box-sizing:border-box;}body{font-family:Arial,Helvetica,sans-serif;font-size:10.5px;color:#0f172a;margin:0;padding:14px;background:#e2e8f0;}.sheet-page{max-width:1120px;margin:0 auto;background:#fff;padding:16px 20px;box-shadow:0 4px 18px rgba(15,23,42,.18);border-radius:4px;}.print-toolbar{background:#0f172a;color:#fff;padding:9px 14px;margin:0 auto 12px auto;max-width:1120px;display:flex;justify-content:space-between;align-items:center;border-radius:5px;flex-wrap:wrap;gap:8px;}.print-toolbar .btn-p{border:none;padding:6px 12px;border-radius:4px;font-size:12px;font-weight:bold;cursor:pointer;color:#fff;}.btn-cetak{background:#16a34a;}.btn-orient{background:#2563eb;}.btn-tutup{background:#475569;}.kop-table{width:100%;border-collapse:collapse;margin-bottom:4px;}.kop-table td{border:none!important;padding:2px 4px;vertical-align:middle;}.kop-divider{border-top:3px solid #000;border-bottom:1px solid #000;height:4px;margin:4px 0 10px 0;}.doc-title{text-align:center;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;margin:4px 0 8px 0;color:#0f172a;}.meta-box{width:100%;border-collapse:collapse;margin-bottom:12px;background:#f8fafc;}.meta-box td{border:1px solid #cbd5e1;padding:4px 8px;font-size:10px;}.block-section{margin-bottom:16px;page-break-inside:avoid;}.block-title{font-size:11px;font-weight:bold;padding:5px 8px;background:#f1f5f9;border-left:4px solid #1e3a8a;margin-bottom:5px;color:#0f172a;}.block-sub{font-weight:normal;font-size:10px;color:#475569;margin-left:6px;}table.tbl-resmi{width:100%;border-collapse:collapse;font-size:9.5px;margin-bottom:4px;}table.tbl-resmi th,table.tbl-resmi td{border:1px solid #334155;padding:4px 5px;}table.tbl-resmi th{text-align:center;font-weight:bold;color:#fff;}table.tbl-resmi td.num{text-align:right;font-variant-numeric:tabular-nums;}table.tbl-resmi td.text-center{text-align:center;}table.tbl-resmi td.bold{font-weight:bold;}table.tbl-resmi td.sum-col{background-color:#fef3c7;font-weight:bold;}table.tbl-resmi tr.total-row td{background-color:#fde68a;font-weight:bold;}table.tbl-resmi tr.pct-row td{background-color:#f8fafc;font-weight:bold;color:#334155;}.note-igd{font-size:9.5px;font-style:italic;color:#475569;background:#fffbeb;border-left:3px solid #f59e0b;padding:4px 8px;margin-top:4px;}.ttd-box{width:100%;border-collapse:collapse;margin-top:22px;page-break-inside:avoid;font-size:10.5px;}.ttd-box td{border:none!important;text-align:center;vertical-align:top;width:50%;padding:4px 10px;}@media print{body{background:#fff;padding:0;}.sheet-page{box-shadow:none;padding:0;max-width:100%;border-radius:0;}.no-print{display:none!important;}thead{display:table-header-group;}}</style>');
+        out.push('<script>var _currOrient="' + orient + '";function switchPageOrient(){_currOrient=(_currOrient==="landscape")?"portrait":"landscape";var el=document.getElementById("dynPageOrientation");if(el)el.textContent="@page { size: A4 "+_currOrient+"; margin: 10mm 12mm; }";var btn=document.getElementById("btnOrientLabel");if(btn)btn.textContent=(_currOrient==="landscape")?"Mode: A4 Landscape (Ubah ke Portrait)":"Mode: A4 Portrait (Ubah ke Landscape)";}<\/script></head><body>');
+        out.push('<div class="print-toolbar no-print"><span><strong>Pratinjau Cetak Resmi RSJD Provinsi Lampung (Portal Uji)</strong> &bull; ' + escHtml(title) + '</span>');
+        out.push('<div style="display:flex;gap:6px;align-items:center;"><button type="button" class="btn-p btn-orient" onclick="switchPageOrient()" id="btnOrientLabel">Mode: A4 ' + (orient === 'landscape' ? 'Landscape (Ubah ke Portrait)' : 'Portrait (Ubah ke Landscape)') + '</button>');
+        out.push('<button type="button" class="btn-p btn-cetak" onclick="window.print()">Cetak / Simpan PDF</button><button type="button" class="btn-p btn-tutup" onclick="window.close()">Tutup</button></div></div><div class="sheet-page">');
+        return out.join('');
+    }
+
+    function renderKopResmi(isExcel, judulLaporan, metaPairs) {
+        var now = new Date();
+        var stamp = pad2(now.getDate()) + '/' + pad2(now.getMonth() + 1) + '/' + now.getFullYear() + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds()) + ' WIB';
+        if (isExcel) {
+            var metaStr = metaPairs.map(function (p) { return escHtml(p[0]) + ': ' + escHtml(p[1]); }).join(' | ');
+            return '<h3 style="margin:2px 0;">PEMERINTAH PROVINSI LAMPUNG - RUMAH SAKIT JIWA DAERAH</h3>' +
+                '<h4 style="margin:2px 0;">INSTALASI LABORATORIUM &bull; ' + escHtml(judulLaporan) + ' (DATASET UJI)</h4>' +
+                '<p style="margin:2px 0 10px 0;">' + metaStr + ' | Dicetak: ' + stamp + '</p>';
+        }
+        var baseHref = getAppBaseHref();
+        var logoProv = baseHref + 'assets/Lampung_logo.png';
+        var logoRsj = baseHref + 'assets/logo_RSJ_Baru.png';
+        var out = [];
+        out.push('<table class="kop-table"><tr>');
+        out.push('<td width="13%" align="center"><img src="' + escHtml(logoProv) + '" width="58" alt="Logo Lampung" /></td>');
+        out.push('<td width="74%" align="center" style="line-height:1.35;">');
+        out.push('<div style="font-size:11.5px;font-weight:bold;text-transform:uppercase;">PEMERINTAH PROVINSI LAMPUNG</div>');
+        out.push('<div style="font-size:15px;font-weight:bold;text-transform:uppercase;color:#004d40;">RUMAH SAKIT JIWA DAERAH</div>');
+        out.push('<div style="font-size:11.5px;font-weight:bold;text-transform:uppercase;color:#1e293b;">INSTALASI LABORATORIUM</div>');
+        out.push('<div style="font-size:9.5px;color:#334155;">Jalan Raya Gedong Tataan Km. 13 Telp. (0721) 271170 / Fax. (0721) 271171 &mdash; Bandar Lampung</div>');
+        out.push('</td><td width="13%" align="center"><img src="' + escHtml(logoRsj) + '" width="58" alt="Logo RSJD" /></td>');
+        out.push('</tr></table><div class="kop-divider"></div>');
+        out.push('<div class="doc-title">' + escHtml(judulLaporan) + '</div>');
+        out.push('<table class="meta-box">');
+        for (var i = 0; i < metaPairs.length; i += 2) {
+            out.push('<tr>');
+            out.push('<td width="15%"><strong>' + escHtml(metaPairs[i][0]) + '</strong></td><td width="35%">: ' + escHtml(metaPairs[i][1]) + '</td>');
+            if (i + 1 < metaPairs.length) {
+                out.push('<td width="15%"><strong>' + escHtml(metaPairs[i + 1][0]) + '</strong></td><td width="35%">: ' + escHtml(metaPairs[i + 1][1]) + '</td>');
+            } else {
+                out.push('<td width="15%"><strong>Dicetak Pada</strong></td><td width="35%">: ' + stamp + '</td>');
+            }
+            out.push('</tr>');
+        }
+        if (metaPairs.length % 2 === 0) {
+            out.push('<tr><td><strong>Dicetak Pada</strong></td><td colspan="3">: ' + stamp + '</td></tr>');
+        }
+        out.push('</table>');
+        return out.join('');
+    }
+
+    function renderTtdResmi(isExcel) {
+        var now = new Date();
+        var tglIndo = pad2(now.getDate()) + ' ' + BULAN_NAMES[now.getMonth() + 1] + ' ' + now.getFullYear();
+        var tblAttr = isExcel ? ' style="margin-top:20px;width:100%;border:none;"' : ' class="ttd-box"';
+        var tdAttr = isExcel ? ' style="border:none;text-align:center;vertical-align:top;"' : '';
+        return '<table' + tblAttr + '><tr>' +
+            '<td' + tdAttr + '>Mengetahui,<br/><strong>Kepala Instalasi Laboratorium<br/>RSJD Provinsi Lampung</strong><br/><br/><br/><br/>( ............................................................ )<br/>NIP. ..................................................</td>' +
+            '<td' + tdAttr + '>Bandar Lampung, ' + escHtml(tglIndo) + '<br/>Petugas Pelapor,<br/><strong>Instalasi Laboratorium</strong><br/><br/><br/><br/>( ............................................................ )<br/>NIP. ..................................................</td>' +
+            '</tr></table>';
+    }
+
+    function renderMatrixReportBlock(title, subtitle, matrix, headerBg, showPctRow, footnote) {
+        var cols = matrix.columns || [];
+        var grand = Number(matrix.grand_total || 0);
+        var out = [];
+        out.push('<div class="block-section"><div class="block-title">' + escHtml(title));
+        if (subtitle) out.push('<span class="block-sub">&mdash; ' + escHtml(subtitle) + '</span>');
+        out.push('</div><table class="tbl-resmi"><thead><tr>');
+        out.push('<th style="background:' + headerBg + ';color:#fff;">' + escHtml(matrix.col_label || 'PERIODE') + '</th>');
+        cols.forEach(function (c) { out.push('<th style="background:' + headerBg + ';color:#fff;">' + escHtml(c) + '</th>'); });
+        out.push('<th style="background:#1e293b;color:#fff;">JUMLAH</th></tr></thead><tbody>');
+        (matrix.rows || []).forEach(function (r) {
+            out.push('<tr><td class="bold">' + escHtml(r.label) + '</td>');
+            cols.forEach(function (c) { out.push('<td class="num">' + formatNumId((r.vals || {})[c]) + '</td>'); });
+            out.push('<td class="num sum-col">' + formatNumId(r.jumlah) + '</td></tr>');
+        });
+        out.push('<tr class="total-row"><td>TOTAL</td>');
+        cols.forEach(function (c) { out.push('<td class="num">' + formatNumId((matrix.totals || {})[c]) + '</td>'); });
+        out.push('<td class="num">' + formatNumId(grand) + '</td></tr>');
+        if (showPctRow) {
+            out.push('<tr class="pct-row"><td>PERSENTASE (%)</td>');
+            cols.forEach(function (c) { out.push('<td class="num">' + formatPctId((matrix.totals || {})[c], grand) + '</td>'); });
+            out.push('<td class="num">' + (grand > 0 ? '100,0%' : '0,0%') + '</td></tr>');
+        }
+        out.push('</tbody></table>');
+        if (footnote) out.push('<div class="note-igd">' + escHtml(footnote) + '</div>');
+        out.push('</div>');
+        return out.join('');
+    }
+
+    function buildTab1ReportHtml(dataset, params, rawSections, isExcel) {
+        params = params || {};
+        var allowed = ['total_kunjungan', 'pembiayaan', 'jenis_kelamin', 'kunj_kelamin', 'kunj_unit', 'register_detail'];
+        var defSecs = ['total_kunjungan', 'pembiayaan', 'jenis_kelamin', 'kunj_kelamin', 'kunj_unit'];
+        var sections = Array.isArray(rawSections) && rawSections.length
+            ? rawSections.filter(function (s) { return allowed.indexOf(s) !== -1; })
+            : parseReportSections(rawSections, allowed, defSecs);
+        if (!sections.length) sections = defSecs;
+
+        var res = filterTab1Rows(dataset, params);
+        var period = res.period;
+        var filtered = res.rows;
+        var tsList = filtered.map(function (r) { return { ymd: r.ymd, hm: r.hm }; });
+        var adaptive = buildAdaptiveBuckets(period, tsList, true);
+        if (period.mode === 'semua' && adaptive.order.length) {
+            var minY = adaptive.order[0], maxY = adaptive.order[adaptive.order.length - 1];
+            period.period_label = (minY === maxY) ? ('Seluruh Periode (' + minY + ')') : ('Seluruh Periode (' + minY + ' - ' + maxY + ')');
+        }
+
+        function initBM(cols) {
+            var rMap = {}, tots = {};
+            cols.forEach(function (c) { tots[c] = 0; });
+            adaptive.order.forEach(function (bk) {
+                var vals = {};
+                cols.forEach(function (c) { vals[c] = 0; });
+                rMap[bk] = { label: adaptive.buckets[bk], vals: vals, jumlah: 0 };
+            });
+            return { col_label: adaptive.col_label, columns: cols, rowsMap: rMap, totals: tots, grand_total: 0 };
+        }
+
+        var mTotal = initBM(['SELESAI', 'BELUM', 'BATAL']);
+        var mCb = initBM(['BAYAR', 'ASKES PNS DAERAH', 'NON PBI PEKERJA MANDIRI', 'PBI APBN', 'JAMKESDA', 'GRATIS/DLL']);
+        var mJk = initBM(['LAKI-LAKI', 'PEREMPUAN']);
+        var mKjk = initBM(['BARU LAKI-LAKI', 'LAMA LAKI-LAKI', 'BARU PEREMPUAN', 'LAMA PEREMPUAN']);
+        var mUnit = initBM(['BARU RAJAL', 'LAMA RAJAL', 'BARU R. INAP', 'LAMA R. INAP']); // IGD tidak masuk laporan resmi
+        var rSummary = {};
+
+        for (var i = 0; i < filtered.length; i++) {
+            var row = filtered[i];
+            var bk = extractBucketKey(row.ymd, row.hm, adaptive.granularity);
+            if (!mTotal.rowsMap[bk]) continue;
+
+            var stKey = String(row.st || 'belum').toUpperCase();
+            if (mTotal.totals.hasOwnProperty(stKey)) {
+                mTotal.rowsMap[bk].vals[stKey]++; mTotal.rowsMap[bk].jumlah++;
+                mTotal.totals[stKey]++; mTotal.grand_total++;
+            }
+            if (mCb.totals.hasOwnProperty(row.cb)) {
+                mCb.rowsMap[bk].vals[row.cb]++; mCb.rowsMap[bk].jumlah++;
+                mCb.totals[row.cb]++; mCb.grand_total++;
+            }
+            var isLaki = (row.jk === 'L');
+            var jkCol = isLaki ? 'LAKI-LAKI' : 'PEREMPUAN';
+            mJk.rowsMap[bk].vals[jkCol]++; mJk.rowsMap[bk].jumlah++;
+            mJk.totals[jkCol]++; mJk.grand_total++;
+
+            var isBaru = (Number(row.baru) === 1);
+            var kjkCol = isLaki ? (isBaru ? 'BARU LAKI-LAKI' : 'LAMA LAKI-LAKI') : (isBaru ? 'BARU PEREMPUAN' : 'LAMA PEREMPUAN');
+            mKjk.rowsMap[bk].vals[kjkCol]++; mKjk.rowsMap[bk].jumlah++;
+            mKjk.totals[kjkCol]++; mKjk.grand_total++;
+
+            if (Number(row.uid) === 1) {
+                var uCol1 = isBaru ? 'BARU RAJAL' : 'LAMA RAJAL';
+                mUnit.rowsMap[bk].vals[uCol1]++; mUnit.rowsMap[bk].jumlah++;
+                mUnit.totals[uCol1]++; mUnit.grand_total++;
+            } else if (Number(row.uid) === 2) {
+                var uCol2 = isBaru ? 'BARU R. INAP' : 'LAMA R. INAP';
+                mUnit.rowsMap[bk].vals[uCol2]++; mUnit.rowsMap[bk].jumlah++;
+                mUnit.totals[uCol2]++; mUnit.grand_total++;
+            }
+
+            var uNm = row.unm || 'Lainnya';
+            var rNm = row.rng || 'Tanpa Ruangan';
+            var rk = uNm + '||' + rNm;
+            if (!rSummary[rk]) rSummary[rk] = { unit: uNm, ruangan: rNm, selesai: 0, belum: 0, batal: 0, total: 0 };
+            rSummary[rk][row.st]++; rSummary[rk].total++;
+        }
+
+        function finBM(m) {
+            return { col_label: m.col_label, columns: m.columns, rows: adaptive.order.map(function (bk) { return m.rowsMap[bk]; }), totals: m.totals, grand_total: m.grand_total };
+        }
+        var ruanganList = Object.keys(rSummary).map(function (k) { return rSummary[k]; }).sort(function (a, b) { return b.total - a.total; });
+
+        var meta = [
+            ['Periode Laporan', period.period_label],
+            ['Unit Pengirim', resolveUnitLabel(params.unit_asal || 'all')],
+            ['Pembiayaan', (params.cara_bayar && params.cara_bayar !== 'all') ? params.cara_bayar : 'Semua Pembiayaan'],
+            ['Status Kunjungan', (params.status_periksa && params.status_periksa !== 'all') ? String(params.status_periksa).toUpperCase() : 'Semua Status'],
+            ['Total Kunjungan', formatNumId(filtered.length) + ' Kunjungan (Dataset Uji)']
+        ];
+
+        var out = [];
+        out.push(renderReportDocStart('Laporan Kunjungan Laboratorium (Demo Uji)', isExcel, 'landscape'));
+        out.push(renderKopResmi(isExcel, 'LAPORAN KUNJUNGAN PELAYANAN LABORATORIUM', meta));
+
+        var secNo = 1;
+        sections.forEach(function (sec) {
+            if (sec === 'total_kunjungan') {
+                out.push(renderMatrixReportBlock((secNo++) + '. LAPORAN TOTAL KUNJUNGAN LABORATORIUM', period.period_label, finBM(mTotal), '#1e3a8a', true, ''));
+                if (ruanganList.length) {
+                    out.push('<div class="block-section"><div class="block-title">RINGKASAN KUNJUNGAN PER UNIT &amp; RUANGAN PENGIRIM <span class="block-sub">&mdash; ' + escHtml(period.period_label) + '</span></div>');
+                    out.push('<table class="tbl-resmi"><thead><tr><th style="background:#334155;color:#fff;" width="35">NO</th><th style="background:#334155;color:#fff;">UNIT PENGIRIM</th><th style="background:#334155;color:#fff;">RUANGAN / POLIKLINIK</th><th style="background:#15803d;color:#fff;">SELESAI</th><th style="background:#d97706;color:#fff;">BELUM</th><th style="background:#dc2626;color:#fff;">BATAL</th><th style="background:#0f172a;color:#fff;">TOTAL</th></tr></thead><tbody>');
+                    var tS = 0, tBl = 0, tBt = 0, tAll = 0;
+                    ruanganList.forEach(function (rg, rIdx) {
+                        tS += rg.selesai; tBl += rg.belum; tBt += rg.batal; tAll += rg.total;
+                        out.push('<tr><td class="text-center">' + (rIdx + 1) + '</td><td>' + escHtml(rg.unit) + '</td><td class="bold">' + escHtml(rg.ruangan) + '</td><td class="num">' + formatNumId(rg.selesai) + '</td><td class="num">' + formatNumId(rg.belum) + '</td><td class="num">' + formatNumId(rg.batal) + '</td><td class="num sum-col">' + formatNumId(rg.total) + '</td></tr>');
+                    });
+                    out.push('<tr class="total-row"><td colspan="3" class="text-center">TOTAL</td><td class="num">' + formatNumId(tS) + '</td><td class="num">' + formatNumId(tBl) + '</td><td class="num">' + formatNumId(tBt) + '</td><td class="num">' + formatNumId(tAll) + '</td></tr></tbody></table></div>');
+                }
+            } else if (sec === 'pembiayaan') {
+                out.push(renderMatrixReportBlock((secNo++) + '. DATA KUNJUNGAN LABORATORIUM BERDASARKAN JENIS PEMBIAYAAN', '6 Kategori Sheet LAB • ' + period.period_label, finBM(mCb), '#1D4ED8', true, ''));
+            } else if (sec === 'jenis_kelamin') {
+                out.push(renderMatrixReportBlock((secNo++) + '. DATA KUNJUNGAN LABORATORIUM BERDASARKAN JENIS KELAMIN', period.period_label, finBM(mJk), '#15803D', true, ''));
+            } else if (sec === 'kunj_kelamin') {
+                out.push(renderMatrixReportBlock((secNo++) + '. DATA KUNJUNGAN BERDASARKAN JENIS KUNJUNGAN (BARU / LAMA) × JENIS KELAMIN', period.period_label, finBM(mKjk), '#0F766E', true, ''));
+            } else if (sec === 'kunj_unit') {
+                out.push(renderMatrixReportBlock((secNo++) + '. DATA KUNJUNGAN BERDASARKAN JENIS KUNJUNGAN × UNIT LAYANAN (RAWAT JALAN & RAWAT INAP)', period.period_label, finBM(mUnit), '#0369A1', true, 'Catatan: Sesuai format tabel laporan resmi RSJD (Sheet LAB), rincian Jenis Kunjungan x Unit Layanan hanya memuat Rawat Jalan dan Rawat Inap (IGD tidak disertakan dalam tabel laporan, tetap tampil pada grafik & tabel web).'));
+            } else if (sec === 'register_detail') {
+                out.push('<div class="block-section"><div class="block-title">' + (secNo++) + '. DAFTAR DETAIL / BUKU REGISTER KUNJUNGAN PASIEN LABORATORIUM (UJI) <span class="block-sub">&mdash; ' + escHtml(period.period_label) + '</span></div>');
+                out.push('<table class="tbl-resmi"><thead><tr><th style="background:#003366;color:#fff;">No</th><th style="background:#003366;color:#fff;">Tgl &amp; Jam Request</th><th style="background:#003366;color:#fff;">No Periksa</th><th style="background:#003366;color:#fff;">No Antrian</th><th style="background:#003366;color:#fff;">No Reg (Uji)</th><th style="background:#003366;color:#fff;">No RM (Uji)</th><th style="background:#003366;color:#fff;">Nama Pasien (Uji)</th><th style="background:#003366;color:#fff;">JK</th><th style="background:#003366;color:#fff;">Umur</th><th style="background:#003366;color:#fff;">Unit / Ruangan</th><th style="background:#003366;color:#fff;">Kategori Pembiayaan</th><th style="background:#003366;color:#fff;">Dokter Pengirim (Uji)</th><th style="background:#003366;color:#fff;">Dokter PJ Lab (Uji)</th><th style="background:#003366;color:#fff;">Layanan &amp; Pemeriksaan</th><th style="background:#003366;color:#fff;">Status</th><th style="background:#003366;color:#fff;">Keterangan Tahap</th></tr></thead><tbody>');
+                for (var idx = 0; idx < filtered.length; idx++) {
+                    var rw = filtered[idx];
+                    var items = Array.isArray(rw.items) ? rw.items.map(function (l) { return l + ' (' + detectSpesimenNama(l) + ')'; }).join(', ') : '-';
+                    var stLbl = (rw.st === 'selesai') ? 'SELESAI' : ((rw.st === 'batal') ? 'BATAL' : 'BELUM');
+                    out.push('<tr><td class="text-center">' + (idx + 1) + '</td>');
+                    out.push('<td class="text-center">' + formatDmy(rw.ymd) + ' ' + escHtml(rw.hm) + '</td>');
+                    out.push('<td x:str class="str text-center" style="mso-number-format:\'\\@\';">' + escHtml(rw.np || '-') + '</td>');
+                    out.push('<td x:str class="str text-center" style="mso-number-format:\'\\@\';">' + escHtml(rw.id) + '</td>');
+                    out.push('<td x:str class="str text-center" style="mso-number-format:\'\\@\';">' + escHtml(rw.reg || '-') + '</td>');
+                    out.push('<td x:str class="str text-center" style="mso-number-format:\'\\@\';">' + escHtml(rw.rm || '-') + '</td>');
+                    out.push('<td>' + escHtml(rw.nm) + '</td><td class="text-center">' + escHtml(rw.jk) + '</td><td class="text-center">' + escHtml(rw.umur || '-') + '</td>');
+                    out.push('<td>' + escHtml(rw.unm + ' / ' + rw.rng) + '</td><td>' + escHtml(rw.cb) + '</td>');
+                    out.push('<td>' + escHtml(rw.dpeng || '-') + '</td><td>' + escHtml(rw.dpj || '-') + '</td>');
+                    out.push('<td>' + escHtml(items || '-') + '</td><td class="text-center">' + stLbl + '</td><td>' + escHtml(rw.sub) + '</td></tr>');
+                }
+                out.push('</tbody></table></div>');
+            }
+        });
+
+        out.push(renderTtdResmi(isExcel));
+        out.push(isExcel ? '</body></html>' : '</div></body></html>');
+        return out.join('');
+    }
+
+    function buildTab2ReportHtml(dataset, params, rawSections, isExcel) {
+        var allowed = ['top_pemeriksaan', 'kategori_pemeriksaan', 'kegiatan_unit', 'matriks_pemeriksaan', 'matriks_kegiatan'];
+        var defSecs = ['top_pemeriksaan', 'kategori_pemeriksaan', 'kegiatan_unit'];
+        var sections = Array.isArray(rawSections) && rawSections.length
+            ? rawSections.filter(function (s) { return allowed.indexOf(s) !== -1; })
+            : parseReportSections(rawSections, allowed, defSecs);
+        if (!sections.length) sections = defSecs;
+
+        var data = queryTab2Pemeriksaan(dataset, params);
+        var p = data.period, sum = data.summary;
+        var meta = [
+            ['Periode Laporan', p.period_label],
+            ['Unit Pengirim', resolveUnitLabel((params && params.unit_asal) || 'all')],
+            ['Status Kunjungan', (params && params.status_periksa && params.status_periksa !== 'all') ? String(params.status_periksa).toUpperCase() : 'Semua Status'],
+            ['Total Order Layanan', formatNumId(sum.total_item_pemeriksaan) + ' Item'],
+            ['Total Parameter Uji', formatNumId(sum.total_parameter_kegiatan) + ' Parameter']
+        ];
+
+        var out = [];
+        out.push(renderReportDocStart('Laporan Pemeriksaan & Kegiatan Laboratorium (Demo Uji)', isExcel, 'landscape'));
+        out.push(renderKopResmi(isExcel, 'LAPORAN PEMERIKSAAN & KEGIATAN LABORATORIUM', meta));
+
+        var secNo = 1;
+        sections.forEach(function (sec) {
+            if (sec === 'top_pemeriksaan') {
+                out.push('<div class="block-section"><div class="block-title">' + (secNo++) + '. REKAPITULASI JENIS PEMERIKSAAN LABORATORIUM (URUT TERBANYAK) <span class="block-sub">&mdash; ' + escHtml(p.period_label) + '</span></div>');
+                out.push('<table class="tbl-resmi"><thead><tr><th style="background:#5B4B8A;color:#fff;" width="35">NO</th><th style="background:#5B4B8A;color:#fff;">NAMA PEMERIKSAAN / LAYANAN</th><th style="background:#5B4B8A;color:#fff;" width="75">SPESIMEN</th><th style="background:#5B4B8A;color:#fff;" width="90">RAWAT JALAN</th><th style="background:#5B4B8A;color:#fff;" width="90">RAWAT INAP</th><th style="background:#1e293b;color:#fff;" width="90">JUMLAH</th><th style="background:#1e293b;color:#fff;" width="70">%</th></tr></thead><tbody>');
+                var tRj = 0, tRn = 0, tAll = 0;
+                data.tables.top_pemeriksaan.forEach(function (rw) { tRj += rw.rajal; tRn += rw.ranap; tAll += (rw.rajal + rw.ranap); });
+                data.tables.top_pemeriksaan.forEach(function (rw, idx) {
+                    var tot = rw.rajal + rw.ranap;
+                    out.push('<tr><td class="text-center">' + (idx + 1) + '</td><td class="bold">' + escHtml(rw.nama) + '</td><td class="text-center">' + escHtml(rw.spesimen) + '</td><td class="num">' + formatNumId(rw.rajal) + '</td><td class="num">' + formatNumId(rw.ranap) + '</td><td class="num sum-col">' + formatNumId(tot) + '</td><td class="num">' + formatPctId(tot, tAll) + '</td></tr>');
+                });
+                out.push('<tr class="total-row"><td colspan="3" class="text-center">TOTAL (RAWAT JALAN + RAWAT INAP)</td><td class="num">' + formatNumId(tRj) + '</td><td class="num">' + formatNumId(tRn) + '</td><td class="num">' + formatNumId(tAll) + '</td><td class="num">' + (tAll > 0 ? '100,0%' : '0,0%') + '</td></tr></tbody></table>');
+                out.push('<div class="note-igd">Catatan: Sesuai format baku laporan RSJD (Sheet LAB), rincian unit pada laporan resmi hanya mencakup Rawat Jalan dan Rawat Inap (data IGD tetap tampil pada tampilan web).</div></div>');
+            } else if (sec === 'kategori_pemeriksaan') {
+                out.push('<div class="block-section"><div class="block-title">' + (secNo++) + '. REKAPITULASI 24 KATEGORI PEMERIKSAAN (SHEET LAB) &times; UNIT LAYANAN <span class="block-sub">&mdash; ' + escHtml(p.period_label) + '</span></div>');
+                out.push('<table class="tbl-resmi"><thead><tr><th style="background:#4338ca;color:#fff;" width="35">NO</th><th style="background:#4338ca;color:#fff;">KATEGORI PEMERIKSAAN</th><th style="background:#4338ca;color:#fff;" width="100">RAWAT JALAN</th><th style="background:#4338ca;color:#fff;" width="100">RAWAT INAP</th><th style="background:#1e293b;color:#fff;" width="100">JUMLAH</th><th style="background:#1e293b;color:#fff;" width="75">%</th></tr></thead><tbody>');
+                var kRj = 0, kRn = 0, kAll = 0;
+                data.tables.kategori_pem.forEach(function (rw) { kRj += rw.rajal; kRn += rw.ranap; kAll += (rw.rajal + rw.ranap); });
+                data.tables.kategori_pem.forEach(function (rw, idx) {
+                    var tot = rw.rajal + rw.ranap;
+                    out.push('<tr><td class="text-center">' + (idx + 1) + '</td><td class="bold">' + escHtml(rw.kategori) + '</td><td class="num">' + formatNumId(rw.rajal) + '</td><td class="num">' + formatNumId(rw.ranap) + '</td><td class="num sum-col">' + formatNumId(tot) + '</td><td class="num">' + formatPctId(tot, kAll) + '</td></tr>');
+                });
+                out.push('<tr class="total-row"><td colspan="2" class="text-center">TOTAL</td><td class="num">' + formatNumId(kRj) + '</td><td class="num">' + formatNumId(kRn) + '</td><td class="num">' + formatNumId(kAll) + '</td><td class="num">' + (kAll > 0 ? '100,0%' : '0,0%') + '</td></tr></tbody></table>');
+                out.push('<div class="note-igd">Catatan: Kolom unit mengikuti format resmi RSJD (Rawat Jalan &amp; Rawat Inap; IGD tidak dimasukkan ke laporan).</div></div>');
+            } else if (sec === 'kegiatan_unit') {
+                out.push('<div class="block-section"><div class="block-title">' + (secNo++) + '. REKAPITULASI JENIS KEGIATAN / PARAMETER UJI &times; UNIT LAYANAN <span class="block-sub">&mdash; ' + escHtml(p.period_label) + '</span></div>');
+                out.push('<table class="tbl-resmi"><thead><tr><th style="background:#C2410C;color:#fff;" width="35">NO</th><th style="background:#C2410C;color:#fff;">KELOMPOK</th><th style="background:#C2410C;color:#fff;">PARAMETER KEGIATAN</th><th style="background:#C2410C;color:#fff;" width="100">RAWAT JALAN</th><th style="background:#C2410C;color:#fff;" width="100">RAWAT INAP</th><th style="background:#1e293b;color:#fff;" width="100">JUMLAH</th><th style="background:#1e293b;color:#fff;" width="75">%</th></tr></thead><tbody>');
+                var gRj = 0, gRn = 0, gAll = 0;
+                data.tables.kegiatan.forEach(function (rw) { gRj += rw.rajal; gRn += rw.ranap; gAll += (rw.rajal + rw.ranap); });
+                data.tables.kegiatan.forEach(function (rw, idx) {
+                    var tot = rw.rajal + rw.ranap;
+                    out.push('<tr><td class="text-center">' + (idx + 1) + '</td><td>' + escHtml(rw.kelompok) + '</td><td class="bold">' + escHtml(rw.parameter) + '</td><td class="num">' + formatNumId(rw.rajal) + '</td><td class="num">' + formatNumId(rw.ranap) + '</td><td class="num sum-col">' + formatNumId(tot) + '</td><td class="num">' + formatPctId(tot, gAll) + '</td></tr>');
+                });
+                out.push('<tr class="total-row"><td colspan="3" class="text-center">TOTAL</td><td class="num">' + formatNumId(gRj) + '</td><td class="num">' + formatNumId(gRn) + '</td><td class="num">' + formatNumId(gAll) + '</td><td class="num">' + (gAll > 0 ? '100,0%' : '0,0%') + '</td></tr></tbody></table>');
+                out.push('<div class="note-igd">Catatan: Kolom unit mengikuti format resmi RSJD (Rawat Jalan &amp; Rawat Inap; IGD tidak dimasukkan ke laporan).</div></div>');
+            } else if (sec === 'matriks_pemeriksaan') {
+                out.push(renderMatrixReportBlock((secNo++) + '. MATRIKS WAKTU JENIS PEMERIKSAAN (24 KATEGORI SHEET LAB)', p.period_label, data.matrices.pemeriksaan, '#5B4B8A', false, ''));
+            } else if (sec === 'matriks_kegiatan') {
+                out.push(renderMatrixReportBlock((secNo++) + '. MATRIKS WAKTU JENIS KEGIATAN (20 PARAMETER UJI)', p.period_label, data.matrices.kegiatan, '#C2410C', false, ''));
+            }
+        });
+
+        out.push(renderTtdResmi(isExcel));
+        out.push(isExcel ? '</body></html>' : '</div></body></html>');
+        return out.join('');
+    }
+
+    function buildTab3TatPrintHtml(dataset, params) {
+        var res = queryTab2(dataset, params || {});
+        var sum = res.summary, rows = res.raw_rows || [];
+        var cntSel = Number(sum.cnt_memenuhi || 0) + Number(sum.cnt_melebihi || 0);
+        var meta = [
+            ['Periode Evaluasi', formatDmy(res.s1) + ' s/d ' + formatDmy(res.s2)],
+            ['Unit Pengirim', resolveUnitLabel((params && params.unit_asal) || 'all')],
+            ['Total Order', formatNumId(rows.length) + ' Pemeriksaan (Dataset Uji)'],
+            ['Rata-rata TAT', sum.avg_tat_menit + ' Menit (Capaian SPM <= 60 mnt: ' + sum.pct_spm + '%)']
+        ];
+
+        var out = [];
+        out.push(renderReportDocStart('Laporan Evaluasi Waktu Tunggu (TAT / SPM) Demo Uji', false, 'landscape'));
+        out.push(renderKopResmi(false, 'LAPORAN EVALUASI WAKTU PELAYANAN (TURN AROUND TIME / SPM <= 60 MENIT)', meta));
+
+        out.push('<div class="block-section"><div class="block-title">1. RINGKASAN KEPATUHAN STANDAR PELAYANAN MINIMAL (SPM &le; 60 MENIT)</div>');
+        out.push('<table class="tbl-resmi"><thead><tr><th style="background:#0f766e;color:#fff;">TOTAL DIEVALUASI</th><th style="background:#0f766e;color:#fff;">SELESAI VALIDASI</th><th style="background:#16a34a;color:#fff;">MEMENUHI SPM (&le; 60 MNT)</th><th style="background:#dc2626;color:#fff;">MELEBIHI SPM (&gt; 60 MNT)</th><th style="background:#d97706;color:#fff;">DALAM PROSES</th><th style="background:#1e293b;color:#fff;">RATA-RATA TAT</th><th style="background:#1e293b;color:#fff;">% CAPAIAN SPM</th></tr></thead>');
+        out.push('<tbody><tr><td class="text-center bold">' + formatNumId(rows.length) + '</td><td class="text-center bold">' + formatNumId(cntSel) + '</td><td class="text-center bold">' + formatNumId(sum.cnt_memenuhi) + '</td><td class="text-center bold">' + formatNumId(sum.cnt_melebihi) + '</td><td class="text-center bold">' + formatNumId(sum.cnt_proses) + '</td><td class="text-center bold">' + sum.avg_tat_menit + ' mnt</td><td class="text-center sum-col">' + sum.pct_spm + '%</td></tr></tbody></table></div>');
+
+        out.push('<div class="block-section"><div class="block-title">2. RINCIAN WAKTU TUNGGU PER PEMERIKSAAN (T1 - T5)</div>');
+        out.push('<table class="tbl-resmi"><thead><tr><th style="background:#0d9488;color:#fff;" width="30">No</th><th style="background:#0d9488;color:#fff;" width="72">Tanggal</th><th style="background:#0d9488;color:#fff;" width="95">No Periksa</th><th style="background:#0d9488;color:#fff;" width="75">No RM (Uji)</th><th style="background:#0d9488;color:#fff;">Nama Pasien (Uji)</th><th style="background:#0d9488;color:#fff;">Unit / Ruangan</th><th style="background:#0d9488;color:#fff;" width="52">T1 Order</th><th style="background:#0d9488;color:#fff;" width="58">T2 Sampling</th><th style="background:#0d9488;color:#fff;" width="52">T4 Alat</th><th style="background:#0d9488;color:#fff;" width="58">T5 Selesai</th><th style="background:#0d9488;color:#fff;" width="65">Durasi</th><th style="background:#0d9488;color:#fff;" width="120">Evaluasi SPM</th></tr></thead><tbody>');
+        rows.forEach(function (r, idx) {
+            var spmLbl = (r.spm === 'memenuhi') ? 'Memenuhi SPM (<= 60 mnt)' : ((r.spm === 'melebihi') ? 'Melebihi SPM (> 60 mnt)' : 'Dalam Pengerjaan');
+            out.push('<tr><td class="text-center">' + (idx + 1) + '</td><td class="text-center">' + formatDmy(r.ymd) + '</td><td class="text-center">' + escHtml(r.np) + '</td><td class="text-center">' + escHtml(r.rm) + '</td><td>' + escHtml(r.nm) + '</td><td>' + escHtml(r.unm + ' / ' + r.rng) + '</td><td class="text-center">' + escHtml(r.t1) + '</td><td class="text-center">' + escHtml(r.t2) + '</td><td class="text-center">' + escHtml(r.t4) + '</td><td class="text-center">' + escHtml(r.t5) + '</td><td class="num">' + (r.dur !== null && r.dur !== undefined ? (r.dur + ' mnt') : '-') + '</td><td class="text-center">' + spmLbl + '</td></tr>');
+        });
+        out.push('</tbody></table></div>');
+        out.push(renderTtdResmi(false));
+        out.push('</div></body></html>');
+        return out.join('');
+    }
+
+    function exportTab1SelectedExcel(dataset, params, sections) {
+        var period = resolvePeriodRange(params.mode_periode, params.tanggal, params.tgl_awal, params.tgl_akhir, params.bulan, params.tahun);
+        var fname = 'Laporan_Kunjungan_Lab_DEMO_' + period.start_date.replace(/-/g, '') + '_' + period.end_date.replace(/-/g, '') + '.xls';
+        downloadXlsBlob(fname, buildTab1ReportHtml(dataset, params, sections, true));
+    }
+
+    function exportTab2SelectedExcel(dataset, params, sections) {
+        var period = resolvePeriodRange(params.mode_periode, params.tanggal, params.tgl_awal, params.tgl_akhir, params.bulan, params.tahun);
+        var fname = 'Pemeriksaan_Kegiatan_Lab_DEMO_' + period.start_date.replace(/-/g, '') + '_' + period.end_date.replace(/-/g, '') + '.xls';
+        downloadXlsBlob(fname, buildTab2ReportHtml(dataset, params, sections, true));
+    }
+
+    function openPrintPreviewWindow(html) {
+        var w = global.open('', '_blank');
+        if (!w) {
+            global.alert('Pop-up diblokir oleh browser. Mohon izinkan pop-up untuk membuka Pratinjau Cetak Resmi.');
+            return false;
+        }
+        w.document.open();
+        w.document.write(html);
+        w.document.close();
+        return true;
+    }
+
     global.SimrsLabDemoEngine = {
         decryptDemoDataset: decryptDemoDataset,
         queryTab1: queryTab1,
         queryTab2: queryTab2,
+        queryTab2Pemeriksaan: queryTab2Pemeriksaan,
         queryTab3: queryTab3,
+        buildTab1ReportHtml: buildTab1ReportHtml,
+        buildTab2ReportHtml: buildTab2ReportHtml,
+        buildTab3TatPrintHtml: buildTab3TatPrintHtml,
         exportTab1Excel: exportTab1Excel,
+        exportTab1SelectedExcel: exportTab1SelectedExcel,
         exportTab2Excel: exportTab2Excel,
-        downloadXlsBlob: downloadXlsBlob
+        exportTab2SelectedExcel: exportTab2SelectedExcel,
+        downloadXlsBlob: downloadXlsBlob,
+        openPrintPreviewWindow: openPrintPreviewWindow
     };
 })(window);

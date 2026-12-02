@@ -443,19 +443,19 @@
             <ul class="nav nav-tabs" id="labReportTabs">
                 <li class="active">
                     <a href="#tab_register" data-toggle="tab">
-                        <i class="fa fa-book text-primary"></i> <strong>1. Buku Register Kunjungan &amp; Grafik Operasional</strong>
+                        <i class="fa fa-users text-primary"></i> <strong>1. Kunjungan Laboratorium</strong>
                         <span class="label label-primary" style="margin-left:4px;">Fokus Uji</span>
                     </a>
                 </li>
                 <li>
-                    <a href="#tab_tat" data-toggle="tab">
-                        <i class="fa fa-clock-o text-yellow"></i> <strong>2. Evaluasi Waktu Tunggu / TAT (SPM &le; 60 Mnt)</strong>
-                        <span class="label label-warning" style="margin-left:4px;">Pratinjau</span>
+                    <a href="#tab_pemeriksaan" data-toggle="tab">
+                        <i class="fa fa-flask text-purple"></i> <strong>2. Pemeriksaan &amp; Kegiatan</strong>
+                        <span class="label label-info" style="margin-left:4px;">Baru</span>
                     </a>
                 </li>
                 <li>
-                    <a href="#tab_rekap" data-toggle="tab">
-                        <i class="fa fa-table text-green"></i> <strong>3. Rekapitulasi Tahunan &amp; Cetak (Format Sheet LAB)</strong>
+                    <a href="#tab_tat" data-toggle="tab">
+                        <i class="fa fa-clock-o text-yellow"></i> <strong>3. Evaluasi Waktu Tunggu / TAT (SPM &le; 60 Mnt)</strong>
                         <span class="label label-warning" style="margin-left:4px;">Pratinjau</span>
                     </a>
                 </li>
@@ -603,8 +603,11 @@
                             <button type="button" id="btnToggleRegChart" class="btn btn-default btn-xs" data-visible="1">
                                 <i class="fa fa-eye-slash"></i> Sembunyikan Grafik
                             </button>
-                            <button type="button" id="btnExportRegisterExcel" class="btn btn-success btn-xs">
-                                <i class="fa fa-file-excel-o"></i> Ekspor Buku Register (.xls)
+                            <button type="button" id="btnOpenPrintTab1" class="btn btn-warning btn-xs">
+                                <i class="fa fa-print"></i> Cetak Laporan
+                            </button>
+                            <button type="button" id="btnOpenExcelTab1" class="btn btn-success btn-xs">
+                                <i class="fa fa-file-excel-o"></i> Ekspor Excel (.xls)
                             </button>
                         </div>
                     </div>
@@ -738,26 +741,13 @@
                             </div>
                         </div>
 
-                        <div class="lab-section-card" id="secRegTopPem">
-                            <div class="lab-section-header">
-                                <span class="lab-section-title">
-                                    <i class="fa fa-flask text-purple"></i>
-                                    4. Ringkasan Top 10 Jenis Pemeriksaan Lab (Urut Terbanyak)
-                                    <small class="text-muted lbl-reg-period-badge"></small>
-                                </span>
-                                <button type="button" class="btn btn-default btn-xs btn-lab-collapse" data-target="#bodyRegTopPem"><i class="fa fa-minus"></i> Minimize</button>
-                            </div>
-                            <div class="lab-section-body" id="bodyRegTopPem">
-                                <div style="position:relative; height:270px; width:100%; margin-bottom:10px;"><canvas id="chartRegTopPem"></canvas></div>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="lab-section-card" id="secRegTabel">
                         <div class="lab-section-header">
                             <span class="lab-section-title">
                                 <i class="fa fa-table text-primary"></i>
-                                5. Tabel Daftar Kunjungan Pasien Laboratorium
+                                4. Tabel Daftar Kunjungan Pasien Laboratorium
                                 <small class="text-muted lbl-reg-period-badge"></small>
                             </span>
                             <button type="button" class="btn btn-default btn-xs btn-lab-collapse" data-target="#bodyRegTabel"><i class="fa fa-minus"></i> Minimize</button>
@@ -788,11 +778,186 @@
                     </div>
                 </div>
 
-                <!-- TAB 2: PRATINJAU TAT / SPM -->
+                <!-- TAB 2: PEMERIKSAAN & KEGIATAN LABORATORIUM -->
+                <div class="tab-pane" id="tab_pemeriksaan">
+                    <div class="filter-panel-lab">
+                        <div class="reg-filter-row">
+                            <div class="reg-filter-item reg-filter-med">
+                                <label>Mode Periode</label>
+                                <select id="pem_mode_periode" class="form-control input-sm">
+                                    <option value="harian">Harian (1 Tanggal)</option>
+                                    <option value="rentang">Rentang Tanggal</option>
+                                    <option value="bulanan" selected>Per Bulan</option>
+                                    <option value="tahunan">Per Tahun</option>
+                                    <option value="semua">Seluruh (Per Tahun)</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-item reg-filter-med pem-period-grp pem-grp-harian" style="display:none;">
+                                <label>Pilih Tanggal</label>
+                                <input type="date" id="pem_tanggal" class="form-control input-sm" value="2026-11-30">
+                            </div>
+                            <div class="reg-filter-item reg-filter-med pem-period-grp pem-grp-rentang" style="display:none;">
+                                <label>Tanggal Awal</label>
+                                <input type="date" id="pem_tgl_awal" class="form-control input-sm" value="2026-11-01">
+                            </div>
+                            <div class="reg-filter-item reg-filter-med pem-period-grp pem-grp-rentang" style="display:none;">
+                                <label>Tanggal Akhir</label>
+                                <input type="date" id="pem_tgl_akhir" class="form-control input-sm" value="2026-11-30">
+                            </div>
+                            <div class="reg-filter-item reg-filter-med pem-period-grp pem-grp-bulanan">
+                                <label>Pilih Bulan</label>
+                                <select id="pem_bulan" class="form-control input-sm">
+                                    <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option>
+                                    <option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option>
+                                    <option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option>
+                                    <option value="10">Oktober</option><option value="11" selected>November</option><option value="12">Desember</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-item reg-filter-compact pem-period-grp pem-grp-bulanan pem-grp-tahunan">
+                                <label>Tahun</label>
+                                <select id="pem_tahun" class="form-control input-sm">
+                                    <option value="2026" selected>2026</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2024">2024</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-item">
+                                <label>Unit Pengirim</label>
+                                <select id="pem_unit_asal" class="form-control input-sm">
+                                    <option value="all">Semua Unit</option>
+                                    <option value="1">Rawat Jalan</option>
+                                    <option value="2">Rawat Inap</option>
+                                    <option value="3">IGD</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-item reg-filter-med">
+                                <label>Status Kunjungan</label>
+                                <select id="pem_status_periksa" class="form-control input-sm">
+                                    <option value="all">Semua Status</option>
+                                    <option value="selesai">Selesai</option>
+                                    <option value="belum">Belum Selesai</option>
+                                    <option value="batal">Batal</option>
+                                </select>
+                            </div>
+                            <div class="reg-filter-actions">
+                                <button type="button" id="btnFilterPem" class="btn btn-primary btn-sm"><i class="fa fa-search"></i> Tampilkan</button>
+                                <button type="button" id="btnResetPem" class="btn btn-default btn-sm" title="Reset Filter Tab 2"><i class="fa fa-refresh"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-purple"><div><div class="lab-kpi-label">Total Order Pemeriksaan</div><div class="lab-kpi-value text-purple" id="kpi_pem_total_item">0</div><div class="lab-kpi-sub" id="kpi_pem_period_sub">-</div></div><i class="fa fa-flask lab-kpi-icon"></i></div></div>
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-amber"><div><div class="lab-kpi-label">Total Parameter Kegiatan</div><div class="lab-kpi-value text-yellow" id="kpi_pem_total_keg">0</div><div class="lab-kpi-sub" id="kpi_pem_kat_sub">0 kategori Sheet LAB</div></div><i class="fa fa-list-ol lab-kpi-icon"></i></div></div>
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-teal"><div><div class="lab-kpi-label">Total Kunjungan Terkait</div><div class="lab-kpi-value text-teal" id="kpi_pem_kunjungan">0</div><div class="lab-kpi-sub">Sesuai filter aktif (termasuk IGD)</div></div><i class="fa fa-users lab-kpi-icon"></i></div></div>
+                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-green"><div><div class="lab-kpi-label">Pemeriksaan Terbanyak #1</div><div class="lab-kpi-value text-green" id="kpi_pem_top1_jml">0</div><div class="lab-kpi-sub" id="kpi_pem_top1_nama">-</div></div><i class="fa fa-trophy lab-kpi-icon"></i></div></div>
+                    </div>
+
+                    <div class="lab-reg-toolbar">
+                        <div class="lab-reg-toolbar-legend">
+                            <i class="fa fa-info-circle text-primary"></i>
+                            <span>Basis Order Layanan (Top Pemeriksaan) &amp; Parameter Hasil Uji (24 Kategori Sheet LAB &amp; 20 Parameter Kegiatan). Seluruh unit (Rawat Jalan, Rawat Inap, IGD) tampil di web.</span>
+                        </div>
+                        <div class="lab-reg-toolbar-actions">
+                            <button type="button" id="btnTogglePemChart" class="btn btn-default btn-xs" data-visible="1"><i class="fa fa-eye-slash"></i> Sembunyikan Grafik</button>
+                            <button type="button" id="btnOpenPrintTab2" class="btn btn-warning btn-xs"><i class="fa fa-print"></i> Cetak Laporan</button>
+                            <button type="button" id="btnOpenExcelTab2" class="btn btn-success btn-xs"><i class="fa fa-file-excel-o"></i> Ekspor Excel (.xls)</button>
+                        </div>
+                    </div>
+
+                    <div id="panelGrafikPem">
+                        <div class="lab-section-card" id="secPemTop">
+                            <div class="lab-section-header">
+                                <span class="lab-section-title">
+                                    <i class="fa fa-trophy text-purple"></i>
+                                    1. Ringkasan Top Jenis Pemeriksaan Lab (Urut Terbanyak)
+                                    <small class="text-muted lbl-pem-period-badge"></small>
+                                </span>
+                                <div style="display:flex; gap:6px; align-items:center;">
+                                    <div class="btn-group btn-group-xs" id="grpPemTopLimit">
+                                        <button type="button" class="btn btn-primary active" data-limit="10">Top 10</button>
+                                        <button type="button" class="btn btn-default" data-limit="20">Top 20</button>
+                                    </div>
+                                    <button type="button" class="btn btn-default btn-xs btn-pem-collapse" data-target="#bodyPemTop"><i class="fa fa-minus"></i> Minimize</button>
+                                </div>
+                            </div>
+                            <div class="lab-section-body" id="bodyPemTop">
+                                <div class="row">
+                                    <div class="col-md-7"><div id="wrapChartPemTop" style="position:relative; height:290px; width:100%; margin-bottom:10px;"><canvas id="chartPemTop"></canvas></div></div>
+                                    <div class="col-md-5"><div style="max-height:290px; overflow-y:auto;">
+                                        <table class="table table-condensed table-bordered table-striped" style="font-size:11px; margin-bottom:0;">
+                                            <thead><tr style="background:#f8fafc;"><th width="28">No</th><th>Pemeriksaan</th><th width="62">Spesimen</th><th class="text-right" width="55">Jml</th><th class="text-right" width="48">%</th></tr></thead>
+                                            <tbody id="tblPemTopRingkasBody"><tr><td colspan="5" class="text-center text-muted">Memuat...</td></tr></tbody>
+                                        </table>
+                                    </div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lab-section-card" id="secPemUnitKeg">
+                            <div class="lab-section-header">
+                                <span class="lab-section-title">
+                                    <i class="fa fa-bar-chart text-teal"></i>
+                                    2. Sebaran Jenis Pemeriksaan &times; Unit Layanan &amp; Kelompok Kegiatan
+                                    <small class="text-muted lbl-pem-period-badge"></small>
+                                </span>
+                                <button type="button" class="btn btn-default btn-xs btn-pem-collapse" data-target="#bodyPemUnitKeg"><i class="fa fa-minus"></i> Minimize</button>
+                            </div>
+                            <div class="lab-section-body" id="bodyPemUnitKeg">
+                                <div class="row">
+                                    <div class="col-md-7"><div class="lab-chart-box">
+                                        <div class="lab-chart-title"><span><i class="fa fa-hospital-o text-primary"></i> Top 15 Pemeriksaan &times; Unit Layanan (Web: Rajal, Ranap, IGD) <small class="text-muted lbl-pem-period-badge lbl-reg-period-sub"></small></span></div>
+                                        <div style="max-height:330px; overflow-y:auto; padding-right:4px;"><div id="wrapChartPemByUnit" style="position:relative; height:310px; width:100%;"><canvas id="chartPemByUnit"></canvas></div></div>
+                                    </div></div>
+                                    <div class="col-md-5"><div class="lab-chart-box">
+                                        <div class="lab-chart-title"><span><i class="fa fa-pie-chart text-yellow"></i> Proporsi Kelompok Kegiatan Parameter Uji <small class="text-muted lbl-pem-period-badge lbl-reg-period-sub"></small></span></div>
+                                        <div style="position:relative; height:215px; width:100%; margin-bottom:8px;"><canvas id="chartPemKelompokKeg"></canvas></div>
+                                        <table class="table table-condensed table-bordered" style="font-size:11px; margin-bottom:0;">
+                                            <thead><tr style="background:#f8fafc;"><th>Kelompok Kegiatan</th><th class="text-right">Jml</th><th class="text-right">%</th></tr></thead>
+                                            <tbody id="tblPemKelompokBody"><tr><td colspan="3" class="text-center text-muted">Memuat...</td></tr></tbody>
+                                        </table>
+                                    </div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lab-section-card" id="secPemKatTbl">
+                        <div class="lab-section-header">
+                            <span class="lab-section-title"><i class="fa fa-table text-purple"></i> 3. Rekapitulasi Jenis Pemeriksaan (24 Kategori Sheet LAB) &times; Unit Layanan <small class="text-muted lbl-pem-period-badge"></small></span>
+                            <button type="button" class="btn btn-default btn-xs btn-pem-collapse" data-target="#bodyPemKatTbl"><i class="fa fa-minus"></i> Minimize</button>
+                        </div>
+                        <div class="lab-section-body" id="bodyPemKatTbl" style="padding-bottom:12px;">
+                            <div class="table-responsive">
+                                <table id="tblPemKategori" class="table table-bordered table-striped table-hover" style="width:100%; font-size:12px;">
+                                    <thead><tr style="background:#4338ca; color:#fff;"><th width="35">No</th><th>Kategori Pemeriksaan (Sheet LAB)</th><th width="100" class="text-right">Rawat Jalan</th><th width="100" class="text-right">Rawat Inap</th><th width="90" class="text-right">IGD</th><th width="90" class="text-right">Total</th><th width="70" class="text-right">%</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lab-section-card" id="secPemKegTbl">
+                        <div class="lab-section-header">
+                            <span class="lab-section-title"><i class="fa fa-cogs text-yellow"></i> 4. Rekapitulasi Jenis Kegiatan / Parameter Uji &times; Unit Layanan <small class="text-muted lbl-pem-period-badge"></small></span>
+                            <button type="button" class="btn btn-default btn-xs btn-pem-collapse" data-target="#bodyPemKegTbl"><i class="fa fa-minus"></i> Minimize</button>
+                        </div>
+                        <div class="lab-section-body" id="bodyPemKegTbl" style="padding-bottom:12px;">
+                            <div class="table-responsive">
+                                <table id="tblPemKegiatan" class="table table-bordered table-striped table-hover" style="width:100%; font-size:12px;">
+                                    <thead><tr style="background:#c2410c; color:#fff;"><th width="35">No</th><th width="190">Kelompok Kegiatan</th><th>Parameter Uji</th><th width="100" class="text-right">Rawat Jalan</th><th width="100" class="text-right">Rawat Inap</th><th width="90" class="text-right">IGD</th><th width="90" class="text-right">Total</th><th width="70" class="text-right">%</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: PRATINJAU TAT / SPM -->
                 <div class="tab-pane" id="tab_tat">
                     <div class="demo-draft-banner">
                         <i class="fa fa-info-circle"></i>
-                        <strong>Pratinjau Awal (Belum Final):</strong> Tab 2 (Evaluasi TAT/SPM) ini belum masuk tahap penyempurnaan detail karena tim sedang berfokus memfinalisasi <strong>Tab 1 (Buku Register Kunjungan)</strong>. Masukan tetap kami tampung untuk tahap berikutnya.
+                        <strong>Pratinjau Awal (Belum Final):</strong> Tab 3 (Evaluasi TAT/SPM) sudah dilengkapi tombol Cetak Laporan Resmi Format A &amp; Ekspor Excel (.xls). Masukan penyempurnaan tetap kami tampung melalui tombol Catatan Uji.
                     </div>
                     <div class="filter-panel-lab">
                         <div class="reg-filter-row">
@@ -804,6 +969,7 @@
                             <div class="reg-filter-actions">
                                 <button type="button" id="btnFilterTat" class="btn btn-warning btn-sm"><i class="fa fa-search"></i> Evaluasi</button>
                                 <button type="button" id="btnResetTat" class="btn btn-default btn-sm"><i class="fa fa-refresh"></i></button>
+                                <button type="button" id="btnPrintTatResmi" class="btn btn-warning btn-sm"><i class="fa fa-print"></i> Cetak Resmi</button>
                                 <button type="button" id="btnExportTatExcel" class="btn btn-success btn-sm"><i class="fa fa-file-excel-o"></i> Ekspor .xls</button>
                             </div>
                         </div>
@@ -824,35 +990,6 @@
                             <tbody></tbody>
                         </table>
                     </div>
-                </div>
-
-                <!-- TAB 3: PRATINJAU REKAP SHEET LAB -->
-                <div class="tab-pane" id="tab_rekap">
-                    <div class="demo-draft-banner">
-                        <i class="fa fa-info-circle"></i>
-                        <strong>Pratinjau Awal (Belum Final):</strong> Matriks Rekapitulasi Tahunan Sheet LAB (2025 &amp; 2026) ini ikut ditampilkan agar Tim Lab mendapat gambaran menyeluruh 3 tab sekaligus. Perubahan penyelarasan akhir akan dikerjakan setelah Tab 1 &amp; Tab 2 selesai.
-                    </div>
-                    <div class="filter-panel-lab">
-                        <div class="reg-filter-row">
-                            <div class="reg-filter-item reg-filter-compact"><label>Tahun Rekap</label><select id="rek_tahun" class="form-control input-sm"><option value="2026" selected>2026</option><option value="2025">2025</option><option value="2024">2024</option></select></div>
-                            <div class="reg-filter-item"><label>Unit / Instalasi</label><select id="rek_unit_filter" class="form-control input-sm"><option value="all">Semua Unit</option><option value="1">Rawat Jalan</option><option value="2">Rawat Inap</option><option value="3">IGD</option></select></div>
-                            <div class="reg-filter-actions">
-                                <button type="button" id="btnLoadRekap" class="btn btn-primary btn-sm"><i class="fa fa-refresh"></i> Muat Rekap</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card"><div><div class="lab-kpi-label">Total Kunjungan Tahunan</div><div class="lab-kpi-value" id="kpi_rek_total">0</div><div class="lab-kpi-sub" id="kpi_rek_scope_sub">-</div></div><i class="fa fa-calendar lab-kpi-icon"></i></div></div>
-                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-purple"><div><div class="lab-kpi-label">Total Parameter Kegiatan</div><div class="lab-kpi-value text-purple" id="kpi_rek_kegiatan">0</div></div><i class="fa fa-flask lab-kpi-icon"></i></div></div>
-                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-green"><div><div class="lab-kpi-label">BPJS/JKN vs Bayar/Umum</div><div class="lab-kpi-value text-green" id="kpi_rek_bpjs_umum">0 / 0</div></div><i class="fa fa-credit-card lab-kpi-icon"></i></div></div>
-                        <div class="col-md-3 col-sm-6"><div class="lab-kpi-card kpi-teal"><div><div class="lab-kpi-label">Kunjungan Baru vs Lama</div><div class="lab-kpi-value text-teal" id="kpi_rek_baru_lama">0 / 0</div></div><i class="fa fa-user-plus lab-kpi-icon"></i></div></div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-5"><div class="lab-chart-box"><div class="lab-chart-title"><span>Tren Kunjungan Bulanan per Unit</span></div><div class="lab-chart-wrap"><canvas id="chartRekMonthly"></canvas></div></div></div>
-                        <div class="col-md-4"><div class="lab-chart-box"><div class="lab-chart-title"><span>Top 10 Pemeriksaan Lab</span></div><div class="lab-chart-wrap"><canvas id="chartRekTopPem"></canvas></div></div></div>
-                        <div class="col-md-3"><div class="lab-chart-box"><div class="lab-chart-title"><span>Komposisi Pembiayaan</span></div><div class="lab-chart-wrap"><canvas id="chartRekCb"></canvas></div></div></div>
-                    </div>
-                    <div id="rekapMatricesContainer"></div>
                 </div>
             </div>
         </div>
@@ -948,6 +1085,33 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalLabReportPicker" tabindex="-1" role="dialog" aria-labelledby="lblLabPickerTitle">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content" style="border-radius:6px; overflow:hidden;">
+            <div class="modal-header" style="background:#0f172a; color:#fff; padding:12px 16px;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup" style="color:#fff; opacity:0.85;"><span>&times;</span></button>
+                <h4 class="modal-title" id="lblLabPickerTitle" style="font-size:15px; font-weight:700;"><i class="fa fa-print"></i> Pilih Jenis Laporan</h4>
+            </div>
+            <div class="modal-body" style="padding:14px 16px;">
+                <div id="labPickerFilterSummary" class="alert alert-info" style="padding:8px 11px; font-size:12px; margin-bottom:10px;"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong style="font-size:12.5px; color:#1e293b;">Centang laporan yang ingin disertakan:</strong>
+                    <div class="btn-group btn-group-xs">
+                        <button type="button" class="btn btn-default" id="btnPickerCheckAll">Pilih Semua</button>
+                        <button type="button" class="btn btn-default" id="btnPickerUncheckAll">Hapus Semua</button>
+                    </div>
+                </div>
+                <div id="labPickerOptionsList" style="max-height:330px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:5px; padding:6px 10px; background:#f8fafc;"></div>
+                <div id="labPickerError" class="text-danger" style="display:none; font-size:12px; margin-top:8px; font-weight:600;"></div>
+            </div>
+            <div class="modal-footer" style="padding:10px 16px; background:#f8fafc;">
+                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnPickerSubmit"><i class="fa fa-check"></i> Proses</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/js/jquery.dataTables.min.js"></script>
@@ -955,30 +1119,37 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
 <script src="assets/feedback-config.js?v=20261202"></script>
-<script src="assets/demo-engine.js?v=20261202"></script>
+<script src="assets/demo-engine.js?v=20261202-3tab"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var $ = window.jQuery;
     var ENGINE = window.SimrsLabDemoEngine;
     var DATASET = null;
 
-    var tblRegister = null, tblTat = null;
-    var tatInitialized = false, rekapInitialized = false;
+    var tblRegister = null, tblPemKat = null, tblPemKeg = null, tblTat = null;
+    var pemInitialized = false, tatInitialized = false;
     var lastRegCharts = null, lastRegSummary = null;
-    var lastTatRes = null, lastRekapRes = null;
+    var lastPemRes = null, lastTatRes = null;
     var currentBreakdownMode = 'ruangan';
     var currentDemoBarMode = 'unified';
     var currentDemoPengirimMode = 'ruangan';
     var currentDemoStackMode = 'detail';
+    var currentPemTopLimit = 10;
     var chartInstances = {
         regTrend: null, regRuanganUnit: null, regPembiayaan: null,
         regDemoTrend: null, regDemoTotal: null, regKelamin: null,
-        regDemoCombo: null, regKunjPengirim: null, regTopPem: null,
-        tatDaily: null, tatSpm: null, rekMonthly: null, rekTopPem: null, rekCb: null
+        regDemoCombo: null, regKunjPengirim: null,
+        pemTop: null, pemByUnit: null, pemKelompok: null,
+        tatDaily: null, tatSpm: null
     };
 
     function resizeAllRegCharts() {
-        ['regTrend', 'regRuanganUnit', 'regPembiayaan', 'regDemoTrend', 'regDemoTotal', 'regKelamin', 'regDemoCombo', 'regKunjPengirim', 'regTopPem'].forEach(function (k) {
+        ['regTrend', 'regRuanganUnit', 'regPembiayaan', 'regDemoTrend', 'regDemoTotal', 'regKelamin', 'regDemoCombo', 'regKunjPengirim'].forEach(function (k) {
+            if (chartInstances[k]) chartInstances[k].resize();
+        });
+    }
+    function resizeAllPemCharts() {
+        ['pemTop', 'pemByUnit', 'pemKelompok'].forEach(function (k) {
             if (chartInstances[k]) chartInstances[k].resize();
         });
     }
@@ -1114,7 +1285,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 'BAYAR': 'BAYAR', 'ASKES PNS DAERAH': 'ASKES', 'NON PBI PEKERJA MANDIRI': 'NON PBI',
                 'PBI APBN': 'PBI APBN', 'JAMKESDA': 'JAMKESDA', 'GRATIS/DLL': 'GRATIS',
                 'Laki-Laki': 'LAKI-LAKI', 'Perempuan': 'PEREMPUAN', 'Baru': 'BARU', 'Lama': 'LAMA',
-                'Laki-Laki Baru': 'L-BARU', 'Laki-Laki Lama': 'L-LAMA', 'Perempuan Baru': 'P-BARU', 'Perempuan Lama': 'P-LAMA'
+                'Laki-Laki Baru': 'L-BARU', 'Laki-Laki Lama': 'L-LAMA', 'Perempuan Baru': 'P-BARU', 'Perempuan Lama': 'P-LAMA',
+                'HEMATOLOGI': 'HEMATOLOGI', 'KIMIA KLINIK': 'KIMIA KLINIK', 'URINALISA / SEROLOGI / NAPZA / LAINNYA': 'URIN/SERO'
             };
             var visibleTotal = 0;
             for (var i = 0; i < arr.length; i++) {
@@ -1169,7 +1341,26 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         $tbody.find('tr').each(function () {
             var $tds = $(this).children('td');
-            for (var i = 1; i <= 9; i++) { if ($tds[i]) walk($tds[i]); }
+            var maxCol = ($tds.length >= 12) ? 9 : ($tds.length - 1);
+            for (var i = 1; i <= maxCol; i++) { if ($tds[i]) walk($tds[i]); }
+        });
+    }
+
+    function attachDebouncedSearchHighlight(api, filterSelector, placeholder, hintText) {
+        var $fw = $(filterSelector);
+        var $si = $fw.find('input[type="search"]');
+        if (placeholder) {
+            $si.attr('placeholder', placeholder).css({ width: '280px', maxWidth: '100%' });
+        }
+        if (hintText && !$fw.find('.lab-search-hint').length) {
+            $fw.append('<span class="lab-search-hint"><i class="fa fa-info-circle"></i> ' + escapeHtml(hintText) + '</span>');
+        }
+        var timer = null;
+        $si.off('.DT').on('input keyup', function (e) {
+            var v = this.value;
+            if (e.keyCode === 13) { clearTimeout(timer); api.search(v).draw(); return; }
+            clearTimeout(timer);
+            timer = setTimeout(function () { if (api.search() !== v) api.search(v).draw(); }, 350);
         });
     }
 
@@ -1446,14 +1637,6 @@ document.addEventListener('DOMContentLoaded', function () {
         renderRegDemoDoughnuts(ch);
         renderRegKunjPengirimChart(ch, currentDemoPengirimMode, currentDemoStackMode);
 
-        destroyChart('regTopPem');
-        chartInstances.regTopPem = new Chart(document.getElementById('chartRegTopPem'), {
-            type: 'bar',
-            data: { labels: ch.top_pem_labels || [], datasets: [{ label: 'Jumlah Tes', data: ch.top_pem_values || [], backgroundColor: '#7c3aed', borderRadius: 3 }] },
-            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 32 } }, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grace: '15%', ticks: { precision: 0 } }, y: { ticks: { font: { size: 10.5 } } } } },
-            plugins: [horizontalStackTotalPlugin]
-        });
-
         if (!tblRegister) {
             tblRegister = $('#tblRegisterLab').DataTable({
                 data: json.data || [],
@@ -1467,18 +1650,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 ],
                 columnDefs: [{ targets: [0, 10, 11], searchable: false }, { targets: [0, 11], orderable: false }],
                 initComplete: function () {
-                    var api = this.api(), $fw = $('#tblRegisterLab_filter'), $si = $fw.find('input[type="search"]');
-                    $si.attr('placeholder', 'Ketik No Periksa, Antrian, RM/Reg Uji, Ruangan, Tes...').css({ width: '290px', maxWidth: '100%' });
-                    if (!$fw.find('.lab-search-hint').length) {
-                        $fw.append('<span class="lab-search-hint"><i class="fa fa-info-circle"></i> Cari berdasarkan: No Periksa, No Antrian, RM/Reg Uji, Pasien Uji, Ruangan/Unit, Pembiayaan, Dokter Uji, atau Nama Tes</span>');
-                    }
-                    var timer = null;
-                    $si.off('.DT').on('input keyup', function (e) {
-                        var v = this.value;
-                        if (e.keyCode === 13) { clearTimeout(timer); api.search(v).draw(); return; }
-                        clearTimeout(timer);
-                        timer = setTimeout(function () { if (api.search() !== v) api.search(v).draw(); }, 350);
-                    });
+                    attachDebouncedSearchHighlight(
+                        this.api(),
+                        '#tblRegisterLab_filter',
+                        'Ketik No Periksa, Antrian, RM/Reg Uji, Ruangan, Tes...',
+                        'Cari berdasarkan: No Periksa, No Antrian, RM/Reg Uji, Pasien Uji, Ruangan/Unit, Pembiayaan, Dokter Uji, atau Nama Tes'
+                    );
                 },
                 drawCallback: function () { highlightRegisterMatches($('#tblRegisterLab tbody'), this.api().search()); },
                 language: {
@@ -1493,7 +1670,169 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function renderTab2FromDataset() {
+    function syncPemPeriodInputs() {
+        var mode = $('#pem_mode_periode').val();
+        $('.pem-period-grp').hide();
+        $('.pem-grp-' + mode).show();
+    }
+
+    function getPemFilterParams() {
+        return {
+            mode_periode: $('#pem_mode_periode').val(), tanggal: $('#pem_tanggal').val(),
+            tgl_awal: $('#pem_tgl_awal').val(), tgl_akhir: $('#pem_tgl_akhir').val(),
+            bulan: $('#pem_bulan').val(), tahun: $('#pem_tahun').val(),
+            unit_asal: $('#pem_unit_asal').val(), status_periksa: $('#pem_status_periksa').val()
+        };
+    }
+
+    function renderPemTopChartAndTable(res, limit) {
+        if (!res || !res.tables) return;
+        var sliced = (res.tables.top_pemeriksaan || []).slice(0, limit || 10);
+        var tbHtml = '';
+        if (!sliced.length) {
+            tbHtml = '<tr><td colspan="5" class="text-center text-muted">Tidak ada data pemeriksaan.</td></tr>';
+        } else {
+            sliced.forEach(function (r, idx) {
+                var spCls = (r.spesimen === 'Urin') ? 'label-warning' : ((r.spesimen === 'Sputum') ? 'label-danger' : 'label-primary');
+                tbHtml += '<tr><td class="text-center">' + (idx + 1) + '</td><td><strong>' + escapeHtml(r.nama) + '</strong></td>' +
+                    '<td class="text-center"><span class="label ' + spCls + '" style="font-size:9.5px;">' + escapeHtml(r.spesimen) + '</span></td>' +
+                    '<td class="text-right"><strong>' + formatNum(r.total) + '</strong></td>' +
+                    '<td class="text-right">' + Number(r.pct || 0).toFixed(1) + '%</td></tr>';
+            });
+        }
+        $('#tblPemTopRingkasBody').html(tbHtml);
+
+        var calcH = Math.max(260, sliced.length * 24 + 40);
+        $('#wrapChartPemTop').css('height', calcH + 'px');
+        destroyChart('pemTop');
+        chartInstances.pemTop = new Chart(document.getElementById('chartPemTop'), {
+            type: 'bar',
+            data: {
+                labels: sliced.map(function (r) { return r.nama; }),
+                datasets: [{ label: 'Jumlah Pemeriksaan', data: sliced.map(function (r) { return r.total; }), backgroundColor: '#7c3aed', borderRadius: 3 }]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 42 } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                var r = sliced[ctx.dataIndex] || {};
+                                return 'Total: ' + formatNum(r.total) + ' (' + Number(r.pct || 0).toFixed(1) + '%) | Rajal: ' + formatNum(r.rajal) + ', Ranap: ' + formatNum(r.ranap) + ', IGD: ' + formatNum(r.igd);
+                            }
+                        }
+                    }
+                },
+                scales: { x: { beginAtZero: true, grace: '15%', ticks: { precision: 0 } }, y: { ticks: { font: { size: 10.5 } } } }
+            },
+            plugins: [horizontalStackTotalPlugin]
+        });
+    }
+
+    function renderTab2PemFromDataset() {
+        if (!DATASET) return;
+        pemInitialized = true;
+        var res = ENGINE.queryTab2Pemeriksaan(DATASET, getPemFilterParams());
+        lastPemRes = res;
+        var sum = res.summary || {};
+        $('#kpi_pem_total_item').text(formatNum(sum.total_item_pemeriksaan));
+        $('#kpi_pem_period_sub').text(sum.period_label || '-');
+        $('#kpi_pem_total_keg').text(formatNum(sum.total_parameter_kegiatan));
+        $('#kpi_pem_kat_sub').text(formatNum(sum.total_kategori_pem) + ' item 24 kategori LAB');
+        $('#kpi_pem_kunjungan').text(formatNum(sum.total_kunjungan));
+        $('#kpi_pem_top1_jml').text(formatNum(sum.top1_jml));
+        $('#kpi_pem_top1_nama').text(sum.top1_nama || '-');
+        $('.lbl-pem-period-badge').text(sum.period_label ? ('(' + sum.period_label + ')') : '');
+
+        renderPemTopChartAndTable(res, currentPemTopLimit);
+
+        var ch = res.charts || {}, unitItems = ch.top_unit_items || [];
+        $('#wrapChartPemByUnit').css('height', Math.max(260, unitItems.length * 24 + 55) + 'px');
+        destroyChart('pemByUnit');
+        chartInstances.pemByUnit = new Chart(document.getElementById('chartPemByUnit'), {
+            type: 'bar',
+            data: {
+                labels: unitItems.map(function (r) { return r.nama; }),
+                datasets: [
+                    { label: 'Rawat Jalan', data: unitItems.map(function (r) { return r.rajal; }), backgroundColor: '#2563eb' },
+                    { label: 'Rawat Inap',  data: unitItems.map(function (r) { return r.ranap; }), backgroundColor: '#16a34a' },
+                    { label: 'IGD',         data: unitItems.map(function (r) { return r.igd; }),   backgroundColor: '#dc2626' }
+                ]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 38 } },
+                interaction: { mode: 'index', axis: 'y', intersect: false },
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: {
+                        mode: 'index', axis: 'y', intersect: false,
+                        callbacks: { footer: function (items) { return (items && items.length) ? ('-----------------------------\nTotal Pemeriksaan: ' + formatNum((unitItems[items[0].dataIndex] || {}).total)) : ''; } }
+                    }
+                },
+                scales: { x: { stacked: true, beginAtZero: true, grace: '12%', ticks: { precision: 0 } }, y: { stacked: true, ticks: { font: { size: 10 } } } }
+            },
+            plugins: [horizontalStackTotalPlugin, stackedBarSegmentLabelPlugin]
+        });
+
+        var kelLabels = ch.kelompok_labels || [], kelVals = ch.kelompok_values || [];
+        var kelSum = kelVals.reduce(function (a, b) { return a + Number(b || 0); }, 0);
+        var kelColors = ['#7c3aed', '#d97706', '#0d9488'], kelHtml = '';
+        kelLabels.forEach(function (lbl, idx) {
+            var v = Number(kelVals[idx] || 0), p = kelSum > 0 ? ((v / kelSum) * 100).toFixed(1) : '0.0';
+            kelHtml += '<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + kelColors[idx % kelColors.length] + ';margin-right:5px;"></span>' + escapeHtml(lbl) + '</td>' +
+                '<td class="text-right"><strong>' + formatNum(v) + '</strong></td><td class="text-right">' + p + '%</td></tr>';
+        });
+        $('#tblPemKelompokBody').html(kelHtml || '<tr><td colspan="3" class="text-center text-muted">Tidak ada data</td></tr>');
+        destroyChart('pemKelompok');
+        chartInstances.pemKelompok = new Chart(document.getElementById('chartPemKelompokKeg'), {
+            type: 'doughnut',
+            data: { labels: kelLabels, datasets: [{ data: kelVals, backgroundColor: kelColors, borderWidth: 1.5, borderColor: '#fff' }] },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '42%', plugins: { legend: { display: false } } },
+            plugins: [doughnutSliceLabelPlugin]
+        });
+
+        var katRows = (res.tables.kategori_pem || []).map(function (r, idx) {
+            return { no: idx + 1, kategori: '<strong>' + escapeHtml(r.kategori) + '</strong>', rajal: formatNum(r.rajal), ranap: formatNum(r.ranap), igd: formatNum(r.igd), total: '<strong>' + formatNum(r.total) + '</strong>', pct: Number(r.pct || 0).toFixed(1) + '%' };
+        });
+        var kegRows = (res.tables.kegiatan || []).map(function (r, idx) {
+            return { no: idx + 1, kelompok: '<span class="label label-default">' + escapeHtml(r.kelompok) + '</span>', parameter: '<strong>' + escapeHtml(r.parameter) + '</strong>', rajal: formatNum(r.rajal), ranap: formatNum(r.ranap), igd: formatNum(r.igd), total: '<strong>' + formatNum(r.total) + '</strong>', pct: Number(r.pct || 0).toFixed(1) + '%' };
+        });
+
+        if (!tblPemKat) {
+            tblPemKat = $('#tblPemKategori').DataTable({
+                data: katRows, deferRender: true, pageLength: 25, order: [],
+                columns: [
+                    { data: 'no', className: 'text-center' }, { data: 'kategori' },
+                    { data: 'rajal', className: 'text-right' }, { data: 'ranap', className: 'text-right' },
+                    { data: 'igd', className: 'text-right' }, { data: 'total', className: 'text-right' }, { data: 'pct', className: 'text-right' }
+                ],
+                initComplete: function () { attachDebouncedSearchHighlight(this.api(), '#tblPemKategori_filter', 'Cari kategori pemeriksaan...', 'Cari nama kategori Sheet LAB (mis. HEMATOLOGI, GDS, NAPZA)'); },
+                drawCallback: function () { highlightRegisterMatches($('#tblPemKategori tbody'), this.api().search()); },
+                language: { emptyTable: 'Tidak ada data kategori pemeriksaan.', search: 'Cari Kategori:', lengthMenu: 'Tampilkan _MENU_ baris', info: 'Menampilkan _START_ s/d _END_ dari _TOTAL_ kategori', paginate: { previous: 'Sebelumnya', next: 'Berikutnya' } }
+            });
+        } else {
+            tblPemKat.clear().rows.add(katRows).draw();
+        }
+
+        if (!tblPemKeg) {
+            tblPemKeg = $('#tblPemKegiatan').DataTable({
+                data: kegRows, deferRender: true, pageLength: 25, order: [],
+                columns: [
+                    { data: 'no', className: 'text-center' }, { data: 'kelompok' }, { data: 'parameter' },
+                    { data: 'rajal', className: 'text-right' }, { data: 'ranap', className: 'text-right' },
+                    { data: 'igd', className: 'text-right' }, { data: 'total', className: 'text-right' }, { data: 'pct', className: 'text-right' }
+                ],
+                initComplete: function () { attachDebouncedSearchHighlight(this.api(), '#tblPemKegiatan_filter', 'Cari kelompok / parameter uji...', 'Cari kelompok atau parameter kegiatan uji (mis. HEMOGLOBIN, KIMIA KLINIK, NAPZA)'); },
+                drawCallback: function () { highlightRegisterMatches($('#tblPemKegiatan tbody'), this.api().search()); },
+                language: { emptyTable: 'Tidak ada data kegiatan parameter uji.', search: 'Cari Parameter:', lengthMenu: 'Tampilkan _MENU_ baris', info: 'Menampilkan _START_ s/d _END_ dari _TOTAL_ parameter', paginate: { previous: 'Sebelumnya', next: 'Berikutnya' } }
+            });
+        } else {
+            tblPemKeg.clear().rows.add(kegRows).draw();
+        }
+    }
+
+    function renderTab3TatFromDataset() {
         if (!DATASET) return;
         tatInitialized = true;
         var json = ENGINE.queryTab2(DATASET, {
@@ -1540,101 +1879,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     { data: 't5_selesai', className: 'text-center' }, { data: 'durasi_tat', className: 'text-center' },
                     { data: 'status_periksa', className: 'text-center' }, { data: 'status_spm', className: 'text-center' }
                 ],
-                columnDefs: [{ targets: [0, 10, 11], searchable: false }, { targets: [0], orderable: false }]
+                columnDefs: [{ targets: [0, 10, 11], searchable: false }, { targets: [0], orderable: false }],
+                initComplete: function () { attachDebouncedSearchHighlight(this.api(), '#tblTatLab_filter', 'Cari Pasien Uji / No Periksa / Ruangan...', 'Pencarian cepat dengan jeda ketik 350ms + sorotan kata'); },
+                drawCallback: function () { highlightRegisterMatches($('#tblTatLab tbody'), this.api().search()); }
             });
         } else {
             tblTat.clear().rows.add(json.data || []).draw();
         }
-    }
-
-    function buildMatrixBlockHtml(title, headerBg, matrix, badgeText, groupHeaders) {
-        if (!matrix || !matrix.columns) return '';
-        var cols = matrix.columns, html = '<div class="matrix-block"><div class="matrix-block-header" style="background:' + headerBg + ';"><span>' + escapeHtml(title) + '</span><span class="label label-default" style="background:rgba(255,255,255,0.2);color:#fff;font-size:11px;">Total: ' + formatNum(matrix.grand_total) + (badgeText ? ' ' + escapeHtml(badgeText) : '') + '</span></div><div class="matrix-scroll"><table class="table-matrix"><thead>';
-        if (groupHeaders && groupHeaders.length) {
-            html += '<tr><th rowspan="2" class="sticky-col-head" style="background:' + headerBg + ';">BULAN</th>';
-            groupHeaders.forEach(function (g) { html += '<th colspan="' + g.span + '" style="background:' + headerBg + ';">' + escapeHtml(g.label) + '</th>'; });
-            html += '<th rowspan="2" style="background:#1e293b;">JUMLAH</th></tr><tr>';
-            cols.forEach(function (c) { html += '<th style="background:' + headerBg + ';">' + escapeHtml(c) + '</th>'; });
-            html += '</tr>';
-        } else {
-            html += '<tr><th class="sticky-col-head" style="background:' + headerBg + ';">BULAN</th>';
-            cols.forEach(function (c) { html += '<th style="background:' + headerBg + ';">' + escapeHtml(c) + '</th>'; });
-            html += '<th style="background:#1e293b;">JUMLAH</th></tr>';
-        }
-        html += '</thead><tbody>';
-        (matrix.rows || []).forEach(function (r) {
-            html += '<tr><td class="col-bulan">' + escapeHtml(r.bulan) + '</td>';
-            cols.forEach(function (c) { html += formatCellNum((r.vals || {})[c]); });
-            html += '<td class="col-jumlah">' + formatNum(r.jumlah) + '</td></tr>';
-        });
-        html += '<tr class="matrix-total-row"><td class="col-bulan">TOTAL</td>';
-        cols.forEach(function (c) { html += '<td class="num">' + formatNum((matrix.totals || {})[c]) + '</td>'; });
-        html += '<td class="num">' + formatNum(matrix.grand_total) + '</td></tr></tbody></table></div></div>';
-        return html;
-    }
-
-    function buildRuanganBlockHtml(ruanganRows) {
-        var shortMonths = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'], mTot = [0,0,0,0,0,0,0,0,0,0,0,0], grand = 0;
-        var html = '<div class="matrix-block"><div class="matrix-block-header" style="background:#374151;"><span>6. DATA KUNJUNGAN LABORATORIUM BERDASARKAN RUANGAN / POLIKLINIK PENGIRIM</span><span class="label label-default" style="background:rgba(255,255,255,0.2);color:#fff;">' + (ruanganRows ? ruanganRows.length : 0) + ' Ruangan</span></div><div class="matrix-scroll"><table class="table-matrix"><thead><tr><th style="background:#374151;">NO</th><th style="background:#374151;">UNIT</th><th class="sticky-col-head" style="background:#374151;">RUANGAN</th>';
-        shortMonths.forEach(function (m) { html += '<th style="background:#374151;">' + m + '</th>'; });
-        html += '<th style="background:#111827;">TOTAL</th></tr></thead><tbody>';
-        (ruanganRows || []).forEach(function (rg, idx) {
-            html += '<tr><td class="text-center">' + (idx + 1) + '</td><td>' + escapeHtml(rg.unit) + '</td><td class="col-bulan">' + escapeHtml(rg.ruangan) + '</td>';
-            for (var m = 1; m <= 12; m++) { var v = Number((rg.months || {})[m] || 0); mTot[m - 1] += v; html += formatCellNum(v); }
-            var rt = Number(rg.total || 0); grand += rt;
-            html += '<td class="col-jumlah">' + formatNum(rt) + '</td></tr>';
-        });
-        html += '<tr class="matrix-total-row"><td colspan="3" class="col-bulan">TOTAL SELURUH RUANGAN</td>';
-        mTot.forEach(function (v) { html += '<td class="num">' + formatNum(v) + '</td>'; });
-        html += '<td class="num">' + formatNum(grand) + '</td></tr></tbody></table></div></div>';
-        return html;
-    }
-
-    function renderTab3FromDataset() {
-        if (!DATASET) return;
-        rekapInitialized = true;
-        var res = ENGINE.queryTab3(DATASET, $('#rek_tahun').val(), $('#rek_unit_filter').val());
-        if (!res) { $('#rekapMatricesContainer').html('<div class="alert alert-warning">Data rekap tahun ini belum tersedia.</div>'); return; }
-        lastRekapRes = res;
-        $('#kpi_rek_total').text(formatNum(res.total_kunjungan));
-        $('#kpi_rek_scope_sub').text('Tahun ' + res.tahun + ' • ' + $('#rek_unit_filter option:selected').text());
-        $('#kpi_rek_kegiatan').text(formatNum(res.kegiatan ? res.kegiatan.grand_total : 0));
-        var cbTot = (res.pembiayaan && res.pembiayaan.totals) ? res.pembiayaan.totals : {}, uCnt = Number(cbTot['BAYAR / UMUM'] || 0);
-        $('#kpi_rek_bpjs_umum').text(formatNum((res.pembiayaan ? res.pembiayaan.grand_total : 0) - uCnt) + ' / ' + formatNum(uCnt));
-        var kgTot = (res.kunj_gender && res.kunj_gender.totals) ? res.kunj_gender.totals : {};
-        var bCnt = Number(kgTot['BARU LAKI-LAKI'] || 0) + Number(kgTot['BARU PEREMPUAN'] || 0);
-        var lCnt = Number(kgTot['LAMA LAKI-LAKI'] || 0) + Number(kgTot['LAMA PEREMPUAN'] || 0);
-        $('#kpi_rek_baru_lama').text(formatNum(bCnt) + ' / ' + formatNum(lCnt));
-
-        var ch = res.charts || {};
-        destroyChart('rekMonthly');
-        chartInstances.rekMonthly = new Chart(document.getElementById('chartRekMonthly'), {
-            type: 'bar',
-            data: { labels: (ch.bulan_labels || []).map(function (b) { return b.substring(0, 3); }), datasets: [
-                { label: 'Rawat Jalan', data: ch.rajal_monthly || [], backgroundColor: '#2563eb' },
-                { label: 'Rawat Inap', data: ch.ranap_monthly || [], backgroundColor: '#16a34a' },
-                { label: 'IGD', data: ch.igd_monthly || [], backgroundColor: '#dc2626' }
-            ] },
-            options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
-        });
-        destroyChart('rekTopPem');
-        chartInstances.rekTopPem = new Chart(document.getElementById('chartRekTopPem'), {
-            type: 'bar', data: { labels: ch.top_pem_labels || [], datasets: [{ label: 'Jumlah', data: ch.top_pem_values || [], backgroundColor: '#5B4B8A', borderRadius: 3 }] },
-            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
-        });
-        destroyChart('rekCb');
-        chartInstances.rekCb = new Chart(document.getElementById('chartRekCb'), {
-            type: 'doughnut', data: { labels: ch.cb_labels || [], datasets: [{ data: ch.cb_values || [], backgroundColor: ['#f59e0b','#2563eb','#06b6d4','#16a34a','#8b5cf6','#64748b'] }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
-        });
-
-        var html = '';
-        html += buildMatrixBlockHtml('1. DATA KUNJUNGAN LABORATORIUM BERDASARKAN JENIS PEMERIKSAAN', '#5B4B8A', res.pemeriksaan, 'item', null);
-        html += '<div class="row"><div class="col-md-8">' + buildMatrixBlockHtml('2. BERDASARKAN JENIS PEMBIAYAAN', '#1D4ED8', res.pembiayaan, 'kunjungan', null) + '</div><div class="col-md-4">' + buildMatrixBlockHtml('3. BERDASARKAN JENIS KELAMIN', '#15803D', res.kelamin, 'pasien', null) + '</div></div>';
-        html += '<div class="row"><div class="col-md-6">' + buildMatrixBlockHtml('4. BERDASARKAN JENIS KUNJUNGAN (BARU / LAMA x GENDER)', '#0F766E', res.kunj_gender, 'kunjungan', null) + '</div><div class="col-md-6">' + buildMatrixBlockHtml('5. BERDASARKAN JENIS KUNJUNGAN x UNIT', '#0369A1', res.kunj_unit, 'kunjungan', null) + '</div></div>';
-        html += buildRuanganBlockHtml(res.ruangan || []);
-        html += buildMatrixBlockHtml('7. DATA KUNJUNGAN LABORATORIUM BERDASARKAN JENIS KEGIATAN', '#C2410C', res.kegiatan, 'parameter', [{ label: 'HEMATOLOGI', span: 6 }, { label: 'KIMIA KLINIK', span: 8 }, { label: 'URINALISA / SEROLOGI / NAPZA / LAINNYA', span: 6 }]);
-        $('#rekapMatricesContainer').html(html);
     }
 
     function syncRegPeriodInputs() {
@@ -1650,6 +1901,8 @@ document.addEventListener('DOMContentLoaded', function () {
         DATASET = data;
         ACTIVE_TESTER = testerName;
         ACTIVE_KODE_UJI = String(kodeUji || '').toUpperCase();
+        pemInitialized = false;
+        tatInitialized = false;
         var m = data.meta || {};
         $('#lblDemoTester').text(testerName);
         $('#lblDemoKodeUji').text(ACTIVE_KODE_UJI);
@@ -1661,6 +1914,7 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#btnOpenFeedbackModal').show();
         $('#demoMainApp').fadeIn(150, function () {
             syncRegPeriodInputs();
+            syncPemPeriodInputs();
             renderTab1FromDataset();
         });
     }
@@ -1770,9 +2024,92 @@ document.addEventListener('DOMContentLoaded', function () {
             $btn.attr('data-visible', '1').removeClass('btn-info').addClass('btn-default').html('<i class="fa fa-eye-slash"></i> Sembunyikan Grafik');
         }
     });
-    $('#btnExportRegisterExcel').on('click', function () {
-        if (DATASET) ENGINE.exportTab1Excel(DATASET, getRegFilterParams());
-    });
+    // OOP Shared Modal: Cetak Resmi Format A & Ekspor Excel Berpilihan
+    function LabReportExportModal(modalSelector) {
+        this.$modal = $(modalSelector);
+        this.currentConfig = null;
+        this._bindEvents();
+    }
+    LabReportExportModal.prototype._bindEvents = function () {
+        var self = this;
+        this.$modal.find('#btnPickerCheckAll').on('click', function () {
+            self.$modal.find('input[name="lab_picker_sec"]').prop('checked', true);
+            self.$modal.find('#labPickerError').hide();
+        });
+        this.$modal.find('#btnPickerUncheckAll').on('click', function () {
+            self.$modal.find('input[name="lab_picker_sec"]').prop('checked', false);
+        });
+        this.$modal.find('#btnPickerSubmit').on('click', function () {
+            var chosen = [];
+            self.$modal.find('input[name="lab_picker_sec"]:checked').each(function () { chosen.push($(this).val()); });
+            if (!chosen.length) {
+                self.$modal.find('#labPickerError').text('Pilih minimal 1 jenis laporan terlebih dahulu.').show();
+                return;
+            }
+            self.$modal.find('#labPickerError').hide();
+            self.$modal.modal('hide');
+            if (self.currentConfig && typeof self.currentConfig.onSubmit === 'function') {
+                self.currentConfig.onSubmit(chosen);
+            }
+        });
+    };
+    LabReportExportModal.prototype.open = function (cfg) {
+        this.currentConfig = cfg;
+        var isPrint = (cfg.mode === 'print');
+        this.$modal.find('#lblLabPickerTitle').html((isPrint ? '<i class="fa fa-print"></i> Cetak Laporan Resmi RSJD (Format A) — ' : '<i class="fa fa-file-excel-o"></i> Ekspor Excel (.xls) — ') + escapeHtml(cfg.tabTitle || 'Laporan Lab'));
+        this.$modal.find('#labPickerFilterSummary').html('<strong>Filter Aktif:</strong> ' + escapeHtml(cfg.filterSummary || '-'));
+        var html = '';
+        (cfg.options || []).forEach(function (opt) {
+            html += '<label style="display:block; margin:4px 0; padding:7px 9px; background:#fff; border:1px solid #e2e8f0; border-radius:4px; cursor:pointer; font-weight:normal;">';
+            html += '<div style="display:flex; align-items:flex-start; gap:8px;">';
+            html += '<input type="checkbox" name="lab_picker_sec" value="' + escapeHtml(opt.value) + '" ' + (opt.checked ? 'checked' : '') + ' style="margin-top:2px;">';
+            html += '<div><div style="font-weight:700; color:#0f172a; font-size:12.5px;">' + escapeHtml(opt.label) + '</div>';
+            if (opt.desc) html += '<div style="font-size:11px; color:#64748b; margin-top:2px;">' + escapeHtml(opt.desc) + '</div>';
+            html += '</div></div></label>';
+        });
+        this.$modal.find('#labPickerOptionsList').html(html);
+        this.$modal.find('#labPickerError').hide();
+        var $subBtn = this.$modal.find('#btnPickerSubmit');
+        if (isPrint) {
+            $subBtn.removeClass('btn-success').addClass('btn-warning').html('<i class="fa fa-print"></i> Buka Pratinjau Cetak Resmi');
+        } else {
+            $subBtn.removeClass('btn-warning').addClass('btn-success').html('<i class="fa fa-download"></i> Unduh File Excel (.xls)');
+        }
+        this.$modal.modal('show');
+    };
+
+    var reportPickerModal = new LabReportExportModal('#modalLabReportPicker');
+
+    function openTab1Picker(mode) {
+        if (!DATASET) return;
+        var isExcel = (mode === 'excel');
+        var sumTxt = ($('#kpi_reg_period_sub').text() || $('#reg_mode_periode option:selected').text()) +
+            ' | Unit: ' + $('#reg_unit_asal option:selected').text() +
+            ' | Pembiayaan: ' + $('#reg_cara_bayar option:selected').text() +
+            ' | Status: ' + $('#reg_status_periksa option:selected').text();
+        reportPickerModal.open({
+            mode: mode,
+            tabTitle: '1. Kunjungan Laboratorium',
+            filterSummary: sumTxt,
+            options: [
+                { value: 'total_kunjungan', label: 'Laporan Total Kunjungan Laboratorium', desc: 'Matriks tren Selesai / Belum / Batal per waktu + ringkasan per Unit & Ruangan pengirim.', checked: true },
+                { value: 'pembiayaan',      label: 'Kunjungan Berdasarkan Pembiayaan',     desc: '6 Kategori Sheet LAB (BAYAR, ASKES PNS, NON PBI, PBI APBN, JAMKESDA, GRATIS/DLL).', checked: true },
+                { value: 'jenis_kelamin',   label: 'Kunjungan Berdasarkan Jenis Kelamin',  desc: 'Sebaran pasien Laki-Laki vs Perempuan beserta persentase.', checked: true },
+                { value: 'kunj_kelamin',    label: 'Kunjungan: Jenis Kunjungan x Jenis Kelamin', desc: 'Kombinasi Baru / Lama x Laki-Laki / Perempuan.', checked: true },
+                { value: 'kunj_unit',       label: 'Kunjungan: Jenis Kunjungan x Unit Layanan (Ranap & Rajal)', desc: 'Sesuai format resmi GSheet LAB: hanya memuat Rawat Jalan & Rawat Inap (IGD tidak masuk laporan, tetap tampil di web).', checked: true },
+                { value: 'register_detail', label: 'Daftar Detail / Buku Register Kunjungan Pasien (Uji)', desc: 'Tabel rincian kunjungan pasien uji beserta No Periksa, Antrian, dan Daftar Test.', checked: isExcel }
+            ],
+            onSubmit: function (sections) {
+                if (isExcel) {
+                    ENGINE.exportTab1SelectedExcel(DATASET, getRegFilterParams(), sections);
+                } else {
+                    ENGINE.openPrintPreviewWindow(ENGINE.buildTab1ReportHtml(DATASET, getRegFilterParams(), sections, false));
+                }
+            }
+        });
+    }
+    $('#btnOpenPrintTab1').on('click', function () { openTab1Picker('print'); });
+    $('#btnOpenExcelTab1').on('click', function () { openTab1Picker('excel'); });
 
     // Cross-Check No Periksa modal
     $('#tblRegisterLab').on('click', '.btn-demo-copy-np', function () {
@@ -1792,12 +2129,85 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Tab 2 & Tab 3 events
-    $('#btnFilterTat').on('click', renderTab2FromDataset);
+    // Tab 2 Pemeriksaan & Kegiatan events
+    $('#pem_mode_periode').on('change', syncPemPeriodInputs);
+    $('#btnFilterPem').on('click', renderTab2PemFromDataset);
+    $('#btnResetPem').on('click', function () {
+        $('#pem_mode_periode').val('bulanan'); syncPemPeriodInputs();
+        $('#pem_bulan').val('11'); $('#pem_tahun').val('2026');
+        $('#pem_unit_asal').val('all'); $('#pem_status_periksa').val('all');
+        renderTab2PemFromDataset();
+    });
+    $('#grpPemTopLimit').on('click', 'button', function () {
+        var lim = Number($(this).data('limit') || 10);
+        if (lim === currentPemTopLimit) return;
+        currentPemTopLimit = lim;
+        $('#grpPemTopLimit button').removeClass('btn-primary active').addClass('btn-default');
+        $(this).removeClass('btn-default').addClass('btn-primary active');
+        if (lastPemRes) renderPemTopChartAndTable(lastPemRes, currentPemTopLimit);
+    });
+    $('#tab_pemeriksaan').on('click', '.btn-pem-collapse', function () {
+        var $btn = $(this), $body = $($btn.data('target'));
+        if (!$body.length) return;
+        var willOpen = !$body.is(':visible');
+        $body.slideToggle(180, function () { if (willOpen) resizeAllPemCharts(); });
+        $btn.toggleClass('btn-default btn-info').html(willOpen ? '<i class="fa fa-minus"></i> Minimize' : '<i class="fa fa-plus"></i> Expand');
+    });
+    $('#btnTogglePemChart').on('click', function () {
+        var $btn = $(this), isVis = ($btn.attr('data-visible') !== '0');
+        if (isVis) {
+            $('#panelGrafikPem').slideUp(200);
+            $btn.attr('data-visible', '0').removeClass('btn-default').addClass('btn-info').html('<i class="fa fa-eye"></i> Tampilkan Grafik');
+        } else {
+            $('#panelGrafikPem .lab-section-body').show();
+            $('#panelGrafikPem .btn-pem-collapse').removeClass('btn-info').addClass('btn-default').html('<i class="fa fa-minus"></i> Minimize');
+            $('#panelGrafikPem').slideDown(200, resizeAllPemCharts);
+            $btn.attr('data-visible', '1').removeClass('btn-info').addClass('btn-default').html('<i class="fa fa-eye-slash"></i> Sembunyikan Grafik');
+        }
+    });
+    function openTab2Picker(mode) {
+        if (!DATASET) return;
+        var isExcel = (mode === 'excel');
+        var sumTxt = ($('#kpi_pem_period_sub').text() || $('#pem_mode_periode option:selected').text()) +
+            ' | Unit: ' + $('#pem_unit_asal option:selected').text() +
+            ' | Status: ' + $('#pem_status_periksa option:selected').text();
+        reportPickerModal.open({
+            mode: mode,
+            tabTitle: '2. Pemeriksaan & Kegiatan Laboratorium',
+            filterSummary: sumTxt,
+            options: [
+                { value: 'top_pemeriksaan',      label: 'Daftar Pemeriksaan / Layanan (Urut Terbanyak x Unit)', desc: 'Rincian layanan pemeriksaan beserta Rawat Jalan & Rawat Inap (non-IGD di laporan cetak).', checked: true },
+                { value: 'kategori_pemeriksaan', label: 'Rekapitulasi 24 Kategori Pemeriksaan (Sheet LAB)', desc: 'Ringkasan 24 kategori pemeriksaan standar RSJD per Rawat Jalan & Rawat Inap.', checked: true },
+                { value: 'kegiatan_unit',        label: 'Rekapitulasi 20 Parameter Kegiatan x Unit Layanan', desc: 'Rincian kegiatan Hematologi, Kimia Klinik, Urinalisa, Serologi, NAPZA per Rawat Jalan & Rawat Inap.', checked: true },
+                { value: 'matriks_pemeriksaan',  label: 'Matriks Waktu 24 Kategori Pemeriksaan', desc: 'Matriks kolom 24 kategori terhadap baris waktu sesuai periode aktif.', checked: false },
+                { value: 'matriks_kegiatan',     label: 'Matriks Waktu 20 Parameter Kegiatan Uji', desc: 'Matriks kolom 20 parameter uji terhadap baris waktu sesuai periode aktif.', checked: false }
+            ],
+            onSubmit: function (sections) {
+                if (isExcel) {
+                    ENGINE.exportTab2SelectedExcel(DATASET, getPemFilterParams(), sections);
+                } else {
+                    ENGINE.openPrintPreviewWindow(ENGINE.buildTab2ReportHtml(DATASET, getPemFilterParams(), sections, false));
+                }
+            }
+        });
+    }
+    $('#btnOpenPrintTab2').on('click', function () { openTab2Picker('print'); });
+    $('#btnOpenExcelTab2').on('click', function () { openTab2Picker('excel'); });
+
+    // Tab 3 TAT / SPM events
+    $('#btnFilterTat').on('click', renderTab3TatFromDataset);
     $('#btnResetTat').on('click', function () {
         $('#tat_tgl_awal').val('2026-11-01'); $('#tat_tgl_akhir').val('2026-11-30');
         $('#tat_unit_asal').val('all'); $('#tat_status_periksa').val('all'); $('#tat_spm_status').val('all');
-        renderTab2FromDataset();
+        renderTab3TatFromDataset();
+    });
+    $('#btnPrintTatResmi').on('click', function () {
+        if (!DATASET) return;
+        ENGINE.openPrintPreviewWindow(ENGINE.buildTab3TatPrintHtml(DATASET, {
+            tgl_awal: $('#tat_tgl_awal').val(), tgl_akhir: $('#tat_tgl_akhir').val(),
+            unit_asal: $('#tat_unit_asal').val(), status_periksa: $('#tat_status_periksa').val(),
+            spm_status: $('#tat_spm_status').val()
+        }));
     });
     $('#btnExportTatExcel').on('click', function () {
         if (!DATASET) return;
@@ -1807,22 +2217,26 @@ document.addEventListener('DOMContentLoaded', function () {
             spm_status: $('#tat_spm_status').val()
         });
     });
-    $('#btnLoadRekap, #rek_tahun, #rek_unit_filter').on('click change', function (e) {
-        if (e.type === 'click' && (this.id === 'rek_tahun' || this.id === 'rek_unit_filter')) return;
-        renderTab3FromDataset();
-    });
     $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
         var target = $(e.target).attr('href');
         if (target === '#tab_register') resizeAllRegCharts();
-        else if (target === '#tab_tat') { if (!tatInitialized) renderTab2FromDataset(); }
-        else if (target === '#tab_rekap') { if (!rekapInitialized) renderTab3FromDataset(); }
+        else if (target === '#tab_pemeriksaan') {
+            if (!pemInitialized) renderTab2PemFromDataset();
+            else resizeAllPemCharts();
+        } else if (target === '#tab_tat') {
+            if (!tatInitialized) renderTab3TatFromDataset();
+            else {
+                if (chartInstances.tatDaily) chartInstances.tatDaily.resize();
+                if (chartInstances.tatSpm) chartInstances.tatSpm.resize();
+            }
+        }
     });
 
     // Catatan / Tanggapan User Uji Coba (1x Aksi)
     function detectActiveTabLabel() {
         var href = $('#labReportTabs li.active a').attr('href') || '#tab_register';
-        if (href === '#tab_tat') return 'Tab 2 - TAT / SPM';
-        if (href === '#tab_rekap') return 'Tab 3 - Rekap Sheet LAB';
+        if (href === '#tab_pemeriksaan') return 'Tab 2 - Pemeriksaan & Kegiatan';
+        if (href === '#tab_tat') return 'Tab 3 - TAT / SPM';
         return 'Tab 1 - Kunjungan Lab';
     }
 
